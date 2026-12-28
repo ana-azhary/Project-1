@@ -1,3 +1,8 @@
+📄 superadmin.html — Full (แก้บั๊ก spinner ค้าง + try-catch + timeout)
+
+รวมทุก fix: try-catch, timeout 15s, console logs, bct_* tables, error handling
+
+```html
 <!DOCTYPE html>
 <html lang="th" class="dark">
 <head>
@@ -14,12 +19,10 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] },
-          colors: { accent: '#2dd47e', neon: '#00ff88' }
-        }
-      }
+      theme: { extend: {
+        fontFamily: { sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] },
+        colors: { accent: '#2dd47e', neon: '#00ff88' }
+      }}
     }
   </script>
   <style>
@@ -30,10 +33,8 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
     .animate-slideUp { animation: slideUp 0.3s ease-out; }
     .spinner { animation: spin 0.8s linear infinite; }
     .stat-card { transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; }
@@ -135,7 +136,7 @@
             <span id="login-error-text"></span>
           </div>
           <button type="submit" id="login-btn"
-            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-70">
             <span id="login-btn-text">เข้าสู่ระบบ</span>
             <svg id="login-spinner" class="icon w-4 h-4 spinner hidden" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="30 30" stroke-linecap="round"/></svg>
           </button>
@@ -144,7 +145,7 @@
         <p class="text-[11px] text-zinc-400 text-center mt-5">ใช้บัญชี Supabase Auth เดียวกันกับแอป POS</p>
       </div>
 
-      <p class="text-center text-[11px] text-zinc-400 mt-6">© BangCairoT_ POS • Super Admin v2.0 (bct_)</p>
+      <p class="text-center text-[11px] text-zinc-400 mt-6">© BangCairoT_ POS • Super Admin v3.0 (bct_ + fixes)</p>
     </div>
   </div>
 
@@ -272,8 +273,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <div class="relative flex-1 min-w-[200px]">
                 <svg class="icon w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" aria-hidden="true"><use href="#i-search"/></svg>
-                <input id="orgs-search" type="text" placeholder="ค้นหาชื่อร้าน / อีเมล..."
-                  class="w-full pl-10 pr-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+                <input id="orgs-search" type="text" placeholder="ค้นหาชื่อร้าน / อีเมล..." class="w-full pl-10 pr-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
               </div>
               <select id="orgs-filter-tier" class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none">
                 <option value="all">ทุก Tier</option>
@@ -450,6 +450,7 @@
     let approveTier = 'TRIAL';
     let analyticsRange = '7d';
     let realtimeChannel = null;
+    let authHandling = false;  // 🆕 ป้องกัน duplicate handleAuthSession
 
     // ═══════════════════════════════════════════════════════════
     // UTILS
@@ -463,7 +464,7 @@
       const c = document.getElementById('toast-container'); const el = document.createElement('div');
       const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'warning' ? 'bg-amber-500 text-zinc-950' : 'bg-emerald-600 text-white';
       el.className = `${cls} px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-opacity duration-200`;
-      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      el.textContent = msg;
       c.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
     }
@@ -510,38 +511,97 @@
     });
 
     // ═══════════════════════════════════════════════════════════
-    // AUTH
+    // AUTH — 🆕 ENHANCED (try-catch + timeout + logs)
     // ═══════════════════════════════════════════════════════════
     async function initAuth() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) await handleAuthSession(session); else showLogin();
+      try {
+        const { data: { session }, error } = await sb.auth.getSession();
+        if (error) { console.error('getSession error:', error); showLogin(); return; }
+        if (session) {
+          await handleAuthSession(session);
+        } else {
+          showLogin();
+        }
+      } catch (err) {
+        console.error('initAuth error:', err);
+        showLogin();
+      }
+      
       sb.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session) await handleAuthSession(session);
-        else if (event === 'SIGNED_OUT') showLogin();
+        console.log('Auth state change:', event, session?.user?.email);
+        if (event === 'SIGNED_IN' && session) {
+          await handleAuthSession(session);
+        } else if (event === 'SIGNED_OUT') {
+          showLogin();
+        }
       });
     }
 
     async function handleAuthSession(session) {
-      currentUser = session.user;
-      const { data, error } = await sb.from('bct_admins').select('*').eq('user_id', currentUser.id).maybeSingle();
-      if (error || !data) {
-        await sb.auth.signOut();
-        showLogin();
-        document.getElementById('login-error-text').textContent = `บัญชีนี้ไม่มีสิทธิ์ Super Admin — ต้องเป็น ${SUPER_ADMIN_EMAIL} (UID: ${currentUser.id.slice(0,8)}...)`;
-        document.getElementById('login-error').classList.remove('hidden');
+      // 🆕 Prevent duplicate calls
+      if (authHandling) {
+        console.log('handleAuthSession: already handling, skip');
         return;
       }
-      currentAdmin = data;
-      showApp();
-      await loadAllData();
-      initRealtime();
+      authHandling = true;
+      
+      try {
+        currentUser = session.user;
+        console.log('handleAuthSession: user =', currentUser.email, currentUser.id);
+        
+        // 🆕 Query bct_admins with try-catch
+        const { data, error } = await sb
+          .from('bct_admins')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+        
+        console.log('Admin query:', { data, error });
+        
+        if (error) {
+          console.error('Admin query error:', error);
+          await sb.auth.signOut().catch(() => {});
+          showLogin();
+          document.getElementById('login-error-text').textContent = 
+            `ตรวจสอบสิทธิ์ไม่สำเร็จ: ${error.message}`;
+          document.getElementById('login-error').classList.remove('hidden');
+          return;
+        }
+        
+        if (!data) {
+          console.warn('No admin row for UID:', currentUser.id);
+          await sb.auth.signOut().catch(() => {});
+          showLogin();
+          document.getElementById('login-error-text').textContent = 
+            `บัญชี ${currentUser.email} ไม่มีสิทธิ์ Super Admin (UID: ${currentUser.id.slice(0,8)}...) — กรุณาติดต่อผู้ดูแลระบบ`;
+          document.getElementById('login-error').classList.remove('hidden');
+          return;
+        }
+        
+        currentAdmin = data;
+        console.log('✅ Admin OK, role:', currentAdmin.role);
+        
+        showApp();
+        await loadAllData();
+        initRealtime();
+      } catch (err) {
+        console.error('handleAuthSession error:', err);
+        showLogin();
+        document.getElementById('login-error-text').textContent = 
+          'เกิดข้อผิดพลาด: ' + (err.message || err);
+        document.getElementById('login-error').classList.remove('hidden');
+      } finally {
+        authHandling = false;
+      }
     }
 
     function showLogin() {
       document.getElementById('view-login').classList.remove('hidden');
       document.getElementById('view-app').classList.add('hidden');
-      currentUser = null; currentAdmin = null;
+      currentUser = null;
+      currentAdmin = null;
     }
+
     function showApp() {
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-app').classList.remove('hidden');
@@ -559,20 +619,54 @@
       const spinner = document.getElementById('login-spinner');
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
-      btn.disabled = true; btnText.textContent = 'กำลังเข้าสู่ระบบ...'; spinner.classList.remove('hidden');
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false; btnText.textContent = 'เข้าสู่ระบบ'; spinner.classList.add('hidden');
-      if (error) {
-        document.getElementById('login-error-text').textContent = error.message;
+      
+      btn.disabled = true;
+      btnText.textContent = 'กำลังเข้าสู่ระบบ...';
+      spinner.classList.remove('hidden');
+      
+      console.log('=== Login attempt:', email);
+      
+      try {
+        // 🆕 Timeout 15s
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('หมดเวลารอ — ตรวจสอบอินเทอร์เน็ตและลองอีกครั้ง')), 15000)
+        );
+        
+        const { data, error } = await Promise.race([
+          sb.auth.signInWithPassword({ email, password }),
+          timeoutPromise
+        ]);
+        
+        console.log('Login result:', { user: data?.user?.email, error: error?.message });
+        
+        if (error) {
+          document.getElementById('login-error-text').textContent = error.message;
+          errEl.classList.remove('hidden');
+        }
+        // ✅ สำเร็จ → onAuthStateChange จะทำงานต่อ (ไม่ต้องเรียกซ้ำ)
+      } catch (err) {
+        console.error('Login catch:', err);
+        document.getElementById('login-error-text').textContent = 
+          'เชื่อมต่อไม่สำเร็จ: ' + (err.message || err);
         errEl.classList.remove('hidden');
+      } finally {
+        // 🆕 Reset button เสมอ (ทั้งสำเร็จ/ล้มเหลว/timeout)
+        btn.disabled = false;
+        btnText.textContent = 'เข้าสู่ระบบ';
+        spinner.classList.add('hidden');
       }
     }
 
     async function handleLogout() {
       showConfirm('ออกจากระบบ?', 'คุณจะต้องเข้าสู่ระบบอีกครั้ง', async () => {
-        await sb.auth.signOut();
-        showLogin();
-        showToast('ออกจากระบบแล้ว');
+        try {
+          await sb.auth.signOut();
+          showLogin();
+          showToast('ออกจากระบบแล้ว');
+        } catch (err) {
+          console.error('Logout error:', err);
+          showToast('ออกจากระบบล้มเหลว', 'error');
+        }
       }, { danger: true, okText: 'ออกจากระบบ' });
     }
 
@@ -666,8 +760,6 @@
       const total = orgsCache.length;
       const pending = orgsCache.filter(o => o.status === 'PENDING').length;
       const active = orgsCache.filter(o => o.status === 'ACTIVE').length;
-      const pro = orgsCache.filter(o => o.tier === 'PRO').length;
-      const trial = orgsCache.filter(o => o.tier === 'TRIAL').length;
 
       const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
       const { count: todayVisits } = await sb.from('bct_visits').select('*', { count: 'exact', head: true }).gte('created_at', todayStart.toISOString());
@@ -738,7 +830,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════
-    // RENDER: PENDING
+    // PENDING
     // ═══════════════════════════════════════════════════════════
     function renderPending() {
       const list = document.getElementById('pending-list');
@@ -851,55 +943,64 @@
       const submitBtn = document.getElementById('approve-submit');
       submitBtn.disabled = true; submitBtn.textContent = 'กำลังบันทึก...';
 
-      const now = new Date();
-      const update = { status: 'ACTIVE', plan: approveTier, tier: approveTier };
-      if (approveTier === 'TRIAL') {
-        update.trial_start = now.toISOString();
-        update.trial_end = new Date(now.getTime() + days * 86400000).toISOString();
-      } else if (approveTier === 'PRO') {
-        update.pro_start = now.toISOString();
-        update.pro_end = new Date(now.getTime() + days * 86400000).toISOString();
-      } else {
-        update.trial_start = null; update.trial_end = null; update.pro_start = null; update.pro_end = null;
+      try {
+        const now = new Date();
+        const update = { status: 'ACTIVE', plan: approveTier, tier: approveTier };
+        if (approveTier === 'TRIAL') {
+          update.trial_start = now.toISOString();
+          update.trial_end = new Date(now.getTime() + days * 86400000).toISOString();
+        } else if (approveTier === 'PRO') {
+          update.pro_start = now.toISOString();
+          update.pro_end = new Date(now.getTime() + days * 86400000).toISOString();
+        } else {
+          update.trial_start = null; update.trial_end = null; update.pro_start = null; update.pro_end = null;
+        }
+
+        const { error } = await sb.from('bct_organizations').update(update).eq('id', orgId);
+        if (error) { showToast('อนุมัติล้มเหลว: ' + error.message, 'error'); return; }
+
+        await sb.from('bct_audit_log').insert({
+          organization_id: orgId,
+          action: approveTier === 'PRO' ? 'approve_pro' : approveTier === 'TRIAL' ? 'approve_trial' : 'approve_free',
+          by_user: currentUser.id,
+          meta: { days, note, tier: approveTier }
+        });
+
+        showToast(`อนุมัติเป็น ${approveTier}${days ? ` ${days} วัน` : ''} สำเร็จ`);
+        closeApproveModal();
+        await loadOrgs(); await loadAudit();
+        if (currentTab === 'dashboard') renderDashboard();
+        if (currentTab === 'pending') renderPending();
+        if (currentTab === 'orgs') renderOrgs();
+      } catch (err) {
+        console.error('submitApprove:', err);
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false; submitBtn.textContent = 'อนุมัติ';
       }
-
-      const { error } = await sb.from('bct_organizations').update(update).eq('id', orgId);
-      if (error) { showToast('อนุมัติล้มเหลว: ' + error.message, 'error'); submitBtn.disabled = false; submitBtn.textContent = 'อนุมัติ'; return; }
-
-      await sb.from('bct_audit_log').insert({
-        organization_id: orgId,
-        action: approveTier === 'PRO' ? 'approve_pro' : approveTier === 'TRIAL' ? 'approve_trial' : 'approve_free',
-        by_user: currentUser.id,
-        meta: { days, note, tier: approveTier }
-      });
-
-      showToast(`อนุมัติเป็น ${approveTier}${days ? ` ${days} วัน` : ''} สำเร็จ`);
-      closeApproveModal(); submitBtn.disabled = false; submitBtn.textContent = 'อนุมัติ';
-      await loadOrgs(); await loadAudit();
-      if (currentTab === 'dashboard') renderDashboard();
-      if (currentTab === 'pending') renderPending();
-      if (currentTab === 'orgs') renderOrgs();
     }
 
     async function rejectOrg(orgId) {
       const org = orgsCache.find(o => o.id === orgId);
       if (!org) return;
       showConfirm('ปฏิเสธคำขอ?', `ปฏิเสธ "${org.store_name}" — องค์กรจะไม่สามารถใช้งานได้`, async () => {
-        const { error } = await sb.from('bct_organizations').update({ status: 'SUSPENDED' }).eq('id', orgId);
-        if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
-        await sb.from('bct_audit_log').insert({
-          organization_id: orgId, action: 'reject', by_user: currentUser.id,
-          meta: { store_name: org.store_name }
-        });
-        showToast(`ปฏิเสธ ${org.store_name} แล้ว`);
-        await loadOrgs(); await loadAudit();
-        if (currentTab === 'pending') renderPending();
-        if (currentTab === 'dashboard') renderDashboard();
+        try {
+          const { error } = await sb.from('bct_organizations').update({ status: 'SUSPENDED' }).eq('id', orgId);
+          if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
+          await sb.from('bct_audit_log').insert({
+            organization_id: orgId, action: 'reject', by_user: currentUser.id,
+            meta: { store_name: org.store_name }
+          });
+          showToast(`ปฏิเสธ ${org.store_name} แล้ว`);
+          await loadOrgs(); await loadAudit();
+          if (currentTab === 'pending') renderPending();
+          if (currentTab === 'dashboard') renderDashboard();
+        } catch (err) { console.error(err); showToast('ล้มเหลว', 'error'); }
       }, { danger: true, okText: 'ปฏิเสธ' });
     }
 
     // ═══════════════════════════════════════════════════════════
-    // RENDER: ORGS
+    // ORGS
     // ═══════════════════════════════════════════════════════════
     function renderOrgs() {
       const q = (document.getElementById('orgs-search').value || '').toLowerCase();
@@ -970,26 +1071,30 @@
       const org = orgsCache.find(o => o.id === orgId);
       if (!org) return;
       showConfirm('ระงับบัญชี?', `ระงับ "${org.store_name}" — องค์กรจะไม่สามารถใช้งานได้`, async () => {
-        const { error } = await sb.from('bct_organizations').update({ status: 'SUSPENDED' }).eq('id', orgId);
-        if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
-        await sb.from('bct_audit_log').insert({ organization_id: orgId, action: 'suspend', by_user: currentUser.id, meta: { store_name: org.store_name } });
-        showToast(`ระงับ ${org.store_name} แล้ว`);
-        await loadOrgs(); await loadAudit();
-        if (currentTab === 'orgs') renderOrgs();
-        if (currentTab === 'dashboard') renderDashboard();
+        try {
+          const { error } = await sb.from('bct_organizations').update({ status: 'SUSPENDED' }).eq('id', orgId);
+          if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
+          await sb.from('bct_audit_log').insert({ organization_id: orgId, action: 'suspend', by_user: currentUser.id, meta: { store_name: org.store_name } });
+          showToast(`ระงับ ${org.store_name} แล้ว`);
+          await loadOrgs(); await loadAudit();
+          if (currentTab === 'orgs') renderOrgs();
+          if (currentTab === 'dashboard') renderDashboard();
+        } catch (err) { console.error(err); showToast('ล้มเหลว', 'error'); }
       }, { danger: true, okText: 'ระงับ' });
     }
 
     async function resumeOrg(orgId) {
       const org = orgsCache.find(o => o.id === orgId);
       if (!org) return;
-      const { error } = await sb.from('bct_organizations').update({ status: 'ACTIVE' }).eq('id', orgId);
-      if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
-      await sb.from('bct_audit_log').insert({ organization_id: orgId, action: 'resume', by_user: currentUser.id, meta: { store_name: org.store_name } });
-      showToast(`คืนสถานะ ${org.store_name} แล้ว`);
-      await loadOrgs(); await loadAudit();
-      if (currentTab === 'orgs') renderOrgs();
-      if (currentTab === 'dashboard') renderDashboard();
+      try {
+        const { error } = await sb.from('bct_organizations').update({ status: 'ACTIVE' }).eq('id', orgId);
+        if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
+        await sb.from('bct_audit_log').insert({ organization_id: orgId, action: 'resume', by_user: currentUser.id, meta: { store_name: org.store_name } });
+        showToast(`คืนสถานะ ${org.store_name} แล้ว`);
+        await loadOrgs(); await loadAudit();
+        if (currentTab === 'orgs') renderOrgs();
+        if (currentTab === 'dashboard') renderDashboard();
+      } catch (err) { console.error(err); showToast('ล้มเหลว', 'error'); }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -1020,91 +1125,94 @@
       else if (analyticsRange === '7d') { startDate = new Date(now); startDate.setDate(now.getDate() - 7); }
       else if (analyticsRange === '30d') { startDate = new Date(now); startDate.setDate(now.getDate() - 30); }
 
-      let vq = sb.from('bct_visits').select('*').order('created_at', { ascending: false }).limit(5000);
-      if (startDate) vq = vq.gte('created_at', startDate.toISOString());
-      const { data: visits, error: vErr } = await vq;
-      if (vErr) { showToast('โหลด visits ล้มเหลว', 'error'); return; }
-      const visitsArr = visits || [];
+      try {
+        let vq = sb.from('bct_visits').select('*').order('created_at', { ascending: false }).limit(5000);
+        if (startDate) vq = vq.gte('created_at', startDate.toISOString());
+        const { data: visits, error: vErr } = await vq;
+        if (vErr) { showToast('โหลด visits ล้มเหลว', 'error'); return; }
+        const visitsArr = visits || [];
 
-      let uq = sb.from('bct_usage_log').select('*').order('created_at', { ascending: false }).limit(5000);
-      if (startDate) uq = uq.gte('created_at', startDate.toISOString());
-      const { data: usage } = await uq;
-      const usageArr = usage || [];
+        let uq = sb.from('bct_usage_log').select('*').order('created_at', { ascending: false }).limit(5000);
+        if (startDate) uq = uq.gte('created_at', startDate.toISOString());
+        const { data: usage } = await uq;
+        const usageArr = usage || [];
 
-      const uniqueSessions = new Set(visitsArr.map(v => v.session_id)).size;
-      const uniqueUsers = new Set(visitsArr.filter(v => v.user_id).map(v => v.user_id)).size;
-      const totalActions = usageArr.length;
-      const totalVisits = visitsArr.length;
+        const uniqueSessions = new Set(visitsArr.map(v => v.session_id)).size;
+        const uniqueUsers = new Set(visitsArr.filter(v => v.user_id).map(v => v.user_id)).size;
 
-      document.getElementById('an-stats').innerHTML = `
-        ${statCard('i-eye', 'Page Views', totalVisits, 'text-emerald-500', 'bg-emerald-500/10')}
-        ${statCard('i-users', 'Unique Sessions', uniqueSessions, 'text-blue-500', 'bg-blue-500/10')}
-        ${statCard('i-shield', 'Unique Users', uniqueUsers, 'text-purple-500', 'bg-purple-500/10')}
-        ${statCard('i-analytics', 'Total Actions', totalActions, 'text-amber-500', 'bg-amber-500/10')}
-      `;
+        document.getElementById('an-stats').innerHTML = `
+          ${statCard('i-eye', 'Page Views', visitsArr.length, 'text-emerald-500', 'bg-emerald-500/10')}
+          ${statCard('i-users', 'Unique Sessions', uniqueSessions, 'text-blue-500', 'bg-blue-500/10')}
+          ${statCard('i-shield', 'Unique Users', uniqueUsers, 'text-purple-500', 'bg-purple-500/10')}
+          ${statCard('i-analytics', 'Total Actions', usageArr.length, 'text-amber-500', 'bg-amber-500/10')}
+        `;
 
-      const dayMap = {};
-      visitsArr.forEach(v => {
-        const d = new Date(v.created_at); d.setHours(0, 0, 0, 0);
-        const key = d.getTime();
-        if (!dayMap[key]) dayMap[key] = new Set();
-        dayMap[key].add(v.session_id);
-      });
-      const days = [];
-      const startDay = analyticsRange === 'today' ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(now.getTime() - 13 * 86400000);
-      startDay.setHours(0, 0, 0, 0);
-      for (let i = 0; i <= 13; i++) {
-        const d = new Date(startDay); d.setDate(startDay.getDate() + i);
-        days.push({ ts: d.getTime(), label: `${d.getDate()}/${d.getMonth() + 1}`, count: dayMap[d.getTime()]?.size || 0 });
-      }
-      const maxC = Math.max(...days.map(d => d.count), 1);
-      document.getElementById('an-chart').innerHTML = `<div class="flex items-end gap-1.5" style="min-width:640px; height:180px">
-        ${days.map(d => {
-          const pct = (d.count / maxC) * 100;
-          return `<div class="flex-1 flex flex-col items-center justify-end gap-1">
-            <div class="text-[10px] font-mono text-emerald-500 font-bold">${d.count}</div>
-            <div class="w-full bg-emerald-500/20 rounded-t-md relative" style="height:${Math.max(2, pct)}%; min-height:4px">
-              <div class="absolute inset-0 bg-emerald-500 rounded-t-md" style="opacity:${0.3 + pct / 200}"></div>
+        const dayMap = {};
+        visitsArr.forEach(v => {
+          const d = new Date(v.created_at); d.setHours(0, 0, 0, 0);
+          const key = d.getTime();
+          if (!dayMap[key]) dayMap[key] = new Set();
+          dayMap[key].add(v.session_id);
+        });
+        const days = [];
+        const startDay = analyticsRange === 'today' ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(now.getTime() - 13 * 86400000);
+        startDay.setHours(0, 0, 0, 0);
+        for (let i = 0; i <= 13; i++) {
+          const d = new Date(startDay); d.setDate(startDay.getDate() + i);
+          days.push({ ts: d.getTime(), label: `${d.getDate()}/${d.getMonth() + 1}`, count: dayMap[d.getTime()]?.size || 0 });
+        }
+        const maxC = Math.max(...days.map(d => d.count), 1);
+        document.getElementById('an-chart').innerHTML = `<div class="flex items-end gap-1.5" style="min-width:640px; height:180px">
+          ${days.map(d => {
+            const pct = (d.count / maxC) * 100;
+            return `<div class="flex-1 flex flex-col items-center justify-end gap-1">
+              <div class="text-[10px] font-mono text-emerald-500 font-bold">${d.count}</div>
+              <div class="w-full bg-emerald-500/20 rounded-t-md relative" style="height:${Math.max(2, pct)}%; min-height:4px">
+                <div class="absolute inset-0 bg-emerald-500 rounded-t-md" style="opacity:${0.3 + pct / 200}"></div>
+              </div>
+              <div class="text-[9px] text-zinc-500">${d.label}</div>
+            </div>`;
+          }).join('')}
+        </div>`;
+
+        const orgCounts = {};
+        usageArr.forEach(u => { if (u.organization_id) orgCounts[u.organization_id] = (orgCounts[u.organization_id] || 0) + 1; });
+        const topOrgs = Object.entries(orgCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        const topEl = document.getElementById('an-top-orgs');
+        if (topOrgs.length === 0) topEl.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
+        else {
+          topEl.innerHTML = topOrgs.map(([orgId, count], i) => {
+            const org = orgsCache.find(o => o.id === orgId);
+            return `<div class="flex items-center justify-between text-xs gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="w-5 h-5 rounded-lg bg-emerald-500/15 flex items-center justify-center text-[10px] font-bold text-emerald-500 shrink-0">${i + 1}</span>
+                <span class="truncate">${escapeHtml(org?.store_name || '(unknown)')}</span>
+              </div>
+              <span class="font-mono font-bold text-emerald-500 shrink-0">${count}</span>
+            </div>`;
+          }).join('');
+        }
+
+        const actionCounts = {};
+        usageArr.forEach(u => { actionCounts[u.action] = (actionCounts[u.action] || 0) + 1; });
+        const topActions = Object.entries(actionCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        const actEl = document.getElementById('an-actions');
+        if (topActions.length === 0) actEl.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
+        else {
+          const maxA = topActions[0][1];
+          actEl.innerHTML = topActions.map(([action, count]) => `<div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="font-medium truncate">${escapeHtml(action)}</span>
+              <span class="font-mono font-bold">${count}</span>
             </div>
-            <div class="text-[9px] text-zinc-500">${d.label}</div>
-          </div>`;
-        }).join('')}
-      </div>`;
-
-      const orgCounts = {};
-      usageArr.forEach(u => { if (u.organization_id) orgCounts[u.organization_id] = (orgCounts[u.organization_id] || 0) + 1; });
-      const topOrgs = Object.entries(orgCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const topEl = document.getElementById('an-top-orgs');
-      if (topOrgs.length === 0) topEl.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
-      else {
-        topEl.innerHTML = topOrgs.map(([orgId, count], i) => {
-          const org = orgsCache.find(o => o.id === orgId);
-          return `<div class="flex items-center justify-between text-xs gap-2">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="w-5 h-5 rounded-lg bg-emerald-500/15 flex items-center justify-center text-[10px] font-bold text-emerald-500 shrink-0">${i + 1}</span>
-              <span class="truncate">${escapeHtml(org?.store_name || '(unknown)')}</span>
+            <div class="h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width:${(count / maxA) * 100}%"></div>
             </div>
-            <span class="font-mono font-bold text-emerald-500 shrink-0">${count}</span>
-          </div>`;
-        }).join('');
-      }
-
-      const actionCounts = {};
-      usageArr.forEach(u => { actionCounts[u.action] = (actionCounts[u.action] || 0) + 1; });
-      const topActions = Object.entries(actionCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const actEl = document.getElementById('an-actions');
-      if (topActions.length === 0) actEl.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
-      else {
-        const maxA = topActions[0][1];
-        actEl.innerHTML = topActions.map(([action, count]) => `<div>
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="font-medium truncate">${escapeHtml(action)}</span>
-            <span class="font-mono font-bold">${count}</span>
-          </div>
-          <div class="h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-            <div class="h-full bg-emerald-500 rounded-full" style="width:${(count / maxA) * 100}%"></div>
-          </div>
-        </div>`).join('');
+          </div>`).join('');
+        }
+      } catch (err) {
+        console.error('renderAnalytics:', err);
+        showToast('โหลด analytics ล้มเหลว', 'error');
       }
     }
 
@@ -1159,48 +1267,52 @@
     // SETTINGS
     // ═══════════════════════════════════════════════════════════
     async function renderSettings() {
-      const { data: settings } = await sb.from('bct_settings').select('*').order('key');
-      const list = document.getElementById('settings-list');
-      if (!settings || settings.length === 0) list.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูลการตั้งค่า</div>`;
-      else {
-        const labelMap = {
-          trial_duration_days: 'ระยะเวลา TRIAL (วัน)',
-          pro_monthly_price: 'ราคา PRO รายเดือน (฿)',
-          pro_yearly_price: 'ราคา PRO รายปี (฿)',
-          admin_notification_email: 'อีเมลแจ้งเตือน Admin',
-          auto_approve_enabled: 'เปิด Auto-Approve (อัตโนมัติ)'
-        };
-        list.innerHTML = settings.map(s => {
-          const label = labelMap[s.key] || s.key;
-          const val = s.value;
-          if (typeof val === 'boolean') {
-            return `<div class="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <div><div class="text-xs font-medium">${escapeHtml(label)}</div><div class="text-[10px] text-zinc-500">${escapeHtml(s.key)}</div></div>
-              <button onclick="updateSetting('${s.key}', ${!val})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${val ? 'bg-emerald-600 text-white' : 'border border-zinc-300 dark:border-zinc-700'}">${val ? 'ON' : 'OFF'}</button>
+      try {
+        const { data: settings } = await sb.from('bct_settings').select('*').order('key');
+        const list = document.getElementById('settings-list');
+        if (!settings || settings.length === 0) list.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูลการตั้งค่า</div>`;
+        else {
+          const labelMap = {
+            trial_duration_days: 'ระยะเวลา TRIAL (วัน)',
+            pro_monthly_price: 'ราคา PRO รายเดือน (฿)',
+            pro_yearly_price: 'ราคา PRO รายปี (฿)',
+            admin_notification_email: 'อีเมลแจ้งเตือน Admin',
+            auto_approve_enabled: 'เปิด Auto-Approve (อัตโนมัติ)'
+          };
+          list.innerHTML = settings.map(s => {
+            const label = labelMap[s.key] || s.key;
+            const val = s.value;
+            if (typeof val === 'boolean') {
+              return `<div class="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <div><div class="text-xs font-medium">${escapeHtml(label)}</div><div class="text-[10px] text-zinc-500">${escapeHtml(s.key)}</div></div>
+                <button onclick="updateSetting('${s.key}', ${!val})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${val ? 'bg-emerald-600 text-white' : 'border border-zinc-300 dark:border-zinc-700'}">${val ? 'ON' : 'OFF'}</button>
+              </div>`;
+            }
+            return `<div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+              <div class="text-xs font-medium mb-2">${escapeHtml(label)}</div>
+              <div class="flex gap-2">
+                <input id="set-${s.key}" type="text" value="${escapeHtml(typeof val === 'string' ? val : JSON.stringify(val))}"
+                  class="flex-1 px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-mono text-xs focus:border-emerald-500 focus:outline-none" />
+                <button onclick="updateSetting('${s.key}', document.getElementById('set-${s.key}').value)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">บันทึก</button>
+              </div>
             </div>`;
-          }
-          return `<div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-            <div class="text-xs font-medium mb-2">${escapeHtml(label)}</div>
-            <div class="flex gap-2">
-              <input id="set-${s.key}" type="text" value="${escapeHtml(typeof val === 'string' ? val : JSON.stringify(val))}"
-                class="flex-1 px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-mono text-xs focus:border-emerald-500 focus:outline-none" />
-              <button onclick="updateSetting('${s.key}', document.getElementById('set-${s.key}').value)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">บันทึก</button>
-            </div>
-          </div>`;
-        }).join('');
-      }
+          }).join('');
+        }
 
-      const { data: admins } = await sb.from('bct_admins').select('*').order('created_at', { ascending: false });
-      const adminList = document.getElementById('admins-list');
-      if (!admins || admins.length === 0) adminList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
-      else {
-        adminList.innerHTML = admins.map(a => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-mono truncate">${escapeHtml(a.user_id)}</div>
-            <div class="text-[10px] text-zinc-500 mt-0.5">เพิ่มเมื่อ ${fmtDate(a.created_at)}</div>
-          </div>
-          <span class="pill ${a.role === 'superadmin' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'}">${a.role}</span>
-        </div>`).join('');
+        const { data: admins } = await sb.from('bct_admins').select('*').order('created_at', { ascending: false });
+        const adminList = document.getElementById('admins-list');
+        if (!admins || admins.length === 0) adminList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
+        else {
+          adminList.innerHTML = admins.map(a => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-mono truncate">${escapeHtml(a.user_id)}</div>
+              <div class="text-[10px] text-zinc-500 mt-0.5">เพิ่มเมื่อ ${fmtDate(a.created_at)}</div>
+            </div>
+            <span class="pill ${a.role === 'superadmin' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'}">${a.role}</span>
+          </div>`).join('');
+        }
+      } catch (err) {
+        console.error('renderSettings:', err);
       }
     }
 
