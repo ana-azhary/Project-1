@@ -16,258 +16,76 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
-          },
-          colors: {
-            accent: '#2dd47e',
-            neon: '#00ff88'
-          }
+          fontFamily: { sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] },
+          colors: { accent: '#2dd47e', neon: '#00ff88' }
         }
       }
     }
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
-      background: #fafafa;
-      color: #18181b;
-      transition: background 0.3s, color 0.3s;
-    }
+    body { font-family: 'Noto Sans Thai', 'Inter', sans-serif; background: #fafafa; color: #18181b; transition: background 0.3s, color 0.3s; }
     html.dark body { background: #09090b; color: #fafafa; }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* SVG Icon helper */
     .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
-
-    /* Animations */
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    @keyframes slideIn { from { transform: translateX(-12px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
     @keyframes spin { to { transform: rotate(360deg); } }
     .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
     .animate-slideUp { animation: slideUp 0.3s ease-out; }
-    .animate-slideIn { animation: slideIn 0.3s ease-out; }
     .spinner { animation: spin 0.8s linear infinite; }
-
-    /* Card hover */
-    .stat-card {
-      transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s;
-    }
-    .stat-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-    }
-    html.dark .stat-card:hover {
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-
-    /* Sidebar (mobile drawer) */
-    .sidebar {
-      transform: translateX(-100%);
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+    .stat-card { transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; }
+    .stat-card:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    html.dark .stat-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .sidebar { transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
     .sidebar.open { transform: translateX(0); }
-    @media (min-width: 1024px) {
-      .sidebar { transform: translateX(0) !important; }
-      .sidebar-overlay { display: none !important; }
-    }
-
-    /* Custom scrollbar */
+    @media (min-width: 1024px) { .sidebar { transform: translateX(0) !important; } .sidebar-overlay { display: none !important; } }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(45, 212, 126, 0.3); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 126, 0.5); }
-
-    /* Status pills */
-    .pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 600;
-      white-space: nowrap;
-    }
-
-    /* Toggle switch */
-    .toggle {
-      position: relative;
-      width: 42px; height: 24px;
-      background: #d4d4d8;
-      border-radius: 12px;
-      transition: background 0.2s;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .toggle::after {
-      content: '';
-      position: absolute;
-      top: 2px; left: 2px;
-      width: 20px; height: 20px;
-      background: white;
-      border-radius: 50%;
-      transition: transform 0.2s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    }
-    .toggle.on { background: #2dd47e; }
-    .toggle.on::after { transform: translateX(18px); }
-    html.dark .toggle { background: #3f3f46; }
-
-    /* Safe area for iOS */
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
     .safe-top { padding-top: env(safe-area-inset-top, 0); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0); }
-
-    /* Table responsive */
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- ═══════════════════════════════════════════════════════════
-       SVG ICON SPRITE (inline, hidden)
-       ═══════════════════════════════════════════════════════════ -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <!-- Dashboard / Grid -->
-      <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
-      </symbol>
-      <!-- Pending / Clock -->
-      <symbol id="i-pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-      </symbol>
-      <!-- Orgs / Store -->
-      <symbol id="i-orgs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 9l2-5h14l2 5"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>
-      </symbol>
-      <!-- Analytics / Chart -->
-      <symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 3v18h18"/><path d="M7 15l3-3 3 2 5-6"/>
-      </symbol>
-      <!-- Audit / List -->
-      <symbol id="i-audit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
-      </symbol>
-      <!-- Settings -->
-      <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </symbol>
-      <!-- Logout -->
-      <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-      </symbol>
-      <!-- Menu (hamburger) -->
-      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-      </symbol>
-      <!-- Close (x) -->
-      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-      </symbol>
-      <!-- Sun -->
-      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-      </symbol>
-      <!-- Moon -->
-      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-      </symbol>
-      <!-- Check -->
-      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"/>
-      </symbol>
-      <!-- X (circle) -->
-      <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
-      </symbol>
-      <!-- Users -->
-      <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-      </symbol>
-      <!-- Eye (visitors) -->
-      <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-      </symbol>
-      <!-- Star (PRO) -->
-      <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-      </symbol>
-      <!-- Lightning (Trial) -->
-      <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-      </symbol>
-      <!-- Search -->
-      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-      </symbol>
-      <!-- Refresh -->
-      <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-      </symbol>
-      <!-- Lock -->
-      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-      </symbol>
-      <!-- Shield -->
-      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-      </symbol>
-      <!-- Alert / Warning -->
-      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-      </symbol>
-      <!-- Chevron down -->
-      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"/>
-      </symbol>
-      <!-- Arrow up -->
-      <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
-      </symbol>
-      <!-- Arrow down -->
-      <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
-      </symbol>
-      <!-- Download -->
-      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-      </symbol>
-      <!-- Credit card -->
-      <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
-      </symbol>
-      <!-- Trash -->
-      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-      </symbol>
-      <!-- Plus -->
-      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-      </symbol>
-      <!-- Mail -->
-      <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/>
-      </symbol>
-      <!-- Phone -->
-      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-      </symbol>
-      <!-- Calendar -->
-      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-      </symbol>
-    </defs>
-  </svg>
+  <!-- SVG SPRITE -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-orgs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></symbol>
+    <symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-3 3 2 5-6"/></symbol>
+    <symbol id="i-audit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></symbol>
+  </defs></svg>
 
-  <!-- ═══════════════════════════════════════════════════════════
-       LOGIN VIEW
-       ═══════════════════════════════════════════════════════════ -->
+  <!-- LOGIN VIEW -->
   <div id="view-login" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md">
-      <!-- Logo -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center justify-center mb-4">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="72" height="72">
@@ -287,7 +105,6 @@
         <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">BangCairoT_ POS — Control Panel</p>
       </div>
 
-      <!-- Login card -->
       <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
         <div class="flex items-center gap-2 mb-5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
           <svg class="icon w-4 h-4 text-amber-500" aria-hidden="true"><use href="#i-shield"/></svg>
@@ -299,9 +116,9 @@
             <label class="block text-xs font-medium mb-1.5" for="login-email">อีเมล</label>
             <div class="relative">
               <svg class="icon w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" aria-hidden="true"><use href="#i-mail"/></svg>
-              <input id="login-email" type="email" required autocomplete="email"
+              <input id="login-email" type="email" required autocomplete="email" value="SuperAdmin_pos@bangcairot.com"
                 class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none text-sm transition-colors"
-                placeholder="bangcairot@gmail.com" />
+                placeholder="SuperAdmin_pos@bangcairot.com" />
             </div>
           </div>
           <div>
@@ -324,28 +141,18 @@
           </button>
         </form>
 
-        <p class="text-[11px] text-zinc-400 text-center mt-5">
-          ใช้บัญชี Supabase Auth เดียวกันกับแอป POS
-        </p>
+        <p class="text-[11px] text-zinc-400 text-center mt-5">ใช้บัญชี Supabase Auth เดียวกันกับแอป POS</p>
       </div>
 
-      <p class="text-center text-[11px] text-zinc-400 mt-6">
-        © BangCairoT_ POS • Super Admin v1.0
-      </p>
+      <p class="text-center text-[11px] text-zinc-400 mt-6">© BangCairoT_ POS • Super Admin v2.0 (bct_)</p>
     </div>
   </div>
 
-  <!-- ═══════════════════════════════════════════════════════════
-       APP SHELL (hidden until login)
-       ═══════════════════════════════════════════════════════════ -->
+  <!-- APP SHELL -->
   <div id="view-app" class="hidden min-h-screen">
-
-    <!-- Sidebar overlay (mobile) -->
     <div id="sidebar-overlay" class="sidebar-overlay fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar" class="sidebar fixed top-0 left-0 bottom-0 w-64 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 z-40 flex flex-col lg:translate-x-0">
-      <!-- Brand -->
       <div class="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="36" height="36" class="shrink-0">
           <rect width="128" height="128" rx="28" fill="#0f1110" stroke="#2dd47e" stroke-width="3"/>
@@ -366,36 +173,28 @@
         </button>
       </div>
 
-      <!-- Nav -->
       <nav class="flex-1 overflow-y-auto p-3 space-y-1 no-scrollbar">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-dashboard"/></svg>
-          <span>ภาพรวม</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-dashboard"/></svg><span>ภาพรวม</span>
         </button>
         <button onclick="switchTab('pending')" data-tab="pending" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors relative">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-pending"/></svg>
-          <span>รออนุมัติ</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-pending"/></svg><span>รออนุมัติ</span>
           <span id="nav-pending-badge" class="hidden ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
         <button onclick="switchTab('orgs')" data-tab="orgs" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-orgs"/></svg>
-          <span>ร้านค้าทั้งหมด</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-orgs"/></svg><span>องค์กรทั้งหมด</span>
         </button>
         <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-analytics"/></svg>
-          <span>สถิติการเข้าใช้</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-analytics"/></svg><span>สถิติการเข้าใช้</span>
         </button>
         <button onclick="switchTab('audit')" data-tab="audit" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-audit"/></svg>
-          <span>บันทึกการทำงาน</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-audit"/></svg><span>บันทึกการทำงาน</span>
         </button>
         <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-settings"/></svg>
-          <span>ตั้งค่าระบบ</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-settings"/></svg><span>ตั้งค่าระบบ</span>
         </button>
       </nav>
 
-      <!-- User footer -->
       <div class="p-3 border-t border-zinc-200 dark:border-zinc-800">
         <div class="flex items-center gap-2.5 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 mb-2">
           <div class="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
@@ -407,16 +206,12 @@
           </div>
         </div>
         <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:border-rose-500 hover:text-rose-500 text-xs font-medium transition-colors">
-          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-logout"/></svg>
-          <span>ออกจากระบบ</span>
+          <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-logout"/></svg><span>ออกจากระบบ</span>
         </button>
       </div>
     </aside>
 
-    <!-- Main content -->
     <div class="lg:pl-64 min-h-screen flex flex-col">
-
-      <!-- Top bar -->
       <header class="sticky top-0 z-20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur border-b border-zinc-200 dark:border-zinc-800 safe-top">
         <div class="px-4 py-3 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -440,48 +235,38 @@
         </div>
       </header>
 
-      <!-- Content area -->
       <main class="flex-1 p-4 sm:p-6 pb-24 lg:pb-6">
-
-        <!-- ═══ DASHBOARD ═══ -->
         <section id="tab-dashboard" class="tab-content space-y-5">
-          <div id="dash-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <!-- filled by JS -->
-          </div>
+          <div id="dash-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
               <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
-                <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-pending"/></svg>
-                รออนุมัติล่าสุด
+                <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-pending"/></svg>รออนุมัติล่าสุด
               </h3>
               <div id="dash-pending-list" class="space-y-2"></div>
             </div>
             <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
               <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
-                <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-audit"/></svg>
-                กิจกรรมล่าสุด
+                <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-audit"/></svg>กิจกรรมล่าสุด
               </h3>
               <div id="dash-activity-list" class="space-y-2"></div>
             </div>
           </div>
         </section>
 
-        <!-- ═══ PENDING ═══ -->
         <section id="tab-pending" class="tab-content hidden space-y-4">
           <div id="pending-summary" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
             <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
               <h3 class="text-sm font-bold">รอการอนุมัติ</h3>
               <button onclick="renderPending()" class="text-xs text-emerald-500 hover:underline font-medium flex items-center gap-1">
-                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-refresh"/></svg>
-                รีเฟรช
+                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-refresh"/></svg>รีเฟรช
               </button>
             </div>
             <div id="pending-list" class="space-y-3"></div>
           </div>
         </section>
 
-        <!-- ═══ ORGS ═══ -->
         <section id="tab-orgs" class="tab-content hidden space-y-4">
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
             <div class="flex items-center gap-2 flex-wrap">
@@ -510,7 +295,6 @@
           </div>
         </section>
 
-        <!-- ═══ ANALYTICS ═══ -->
         <section id="tab-analytics" class="tab-content hidden space-y-4">
           <div class="flex items-center gap-2 flex-wrap">
             <button onclick="setAnalyticsRange('today')" data-range="today" class="range-btn px-3 py-1.5 rounded-lg text-xs font-medium border">วันนี้</button>
@@ -521,14 +305,13 @@
           <div id="an-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
             <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
-              <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-eye"/></svg>
-              จำนวนผู้เข้าเว็บรายวัน
+              <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-eye"/></svg>จำนวนผู้เข้าเว็บรายวัน
             </h3>
             <div id="an-chart" class="overflow-x-auto no-scrollbar"></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
-              <h3 class="text-sm font-bold mb-3">Top 10 Org ที่ใช้งานมากสุด (7 วัน)</h3>
+              <h3 class="text-sm font-bold mb-3">Top 10 องค์กรที่ใช้งานมากสุด (7 วัน)</h3>
               <div id="an-top-orgs" class="space-y-2"></div>
             </div>
             <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
@@ -538,14 +321,12 @@
           </div>
         </section>
 
-        <!-- ═══ AUDIT ═══ -->
         <section id="tab-audit" class="tab-content hidden space-y-4">
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <h3 class="text-sm font-bold">บันทึกการทำงานของ Admin</h3>
               <button onclick="exportAuditCSV()" class="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-medium hover:border-emerald-500 flex items-center gap-1.5">
-                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-download"/></svg>
-                CSV
+                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-download"/></svg>CSV
               </button>
             </div>
           </div>
@@ -554,19 +335,16 @@
           </div>
         </section>
 
-        <!-- ═══ SETTINGS ═══ -->
         <section id="tab-settings" class="tab-content hidden space-y-4">
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
             <h3 class="text-sm font-bold mb-4 flex items-center gap-2">
-              <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-card"/></svg>
-              ตั้งค่าทั่วไป
+              <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-card"/></svg>ตั้งค่าทั่วไป
             </h3>
             <div id="settings-list" class="space-y-3"></div>
           </div>
           <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
             <h3 class="text-sm font-bold mb-4 flex items-center gap-2">
-              <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-users"/></svg>
-              ผู้ดูแลระบบ
+              <svg class="icon w-4 h-4 text-emerald-500" aria-hidden="true"><use href="#i-users"/></svg>ผู้ดูแลระบบ
             </h3>
             <div id="admins-list" class="space-y-2 mb-3"></div>
             <div class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
@@ -583,16 +361,11 @@
             </div>
           </div>
         </section>
-
       </main>
     </div>
   </div>
 
-  <!-- ═══════════════════════════════════════════════════════════
-       MODALS & TOASTS
-       ═══════════════════════════════════════════════════════════ -->
-
-  <!-- Confirm modal -->
+  <!-- MODALS -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xl animate-slideUp">
       <h3 id="confirm-title" class="text-base font-bold mb-2">ยืนยัน</h3>
@@ -604,18 +377,15 @@
     </div>
   </div>
 
-  <!-- Approve modal -->
   <div id="approve-modal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xl animate-slideUp max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold">อนุมัติร้านค้า</h3>
+        <h3 class="text-base font-bold">อนุมัติองค์กร</h3>
         <button onclick="closeApproveModal()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
           <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
-      <div id="approve-info" class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 mb-4">
-        <!-- filled by JS -->
-      </div>
+      <div id="approve-info" class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 mb-4"></div>
       <form id="approve-form" class="space-y-3">
         <input type="hidden" id="approve-org-id" />
         <div>
@@ -652,27 +422,19 @@
     </div>
   </div>
 
-  <!-- Toast container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[999] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
 
-  <!-- ═══════════════════════════════════════════════════════════
-       JAVASCRIPT
-       ═══════════════════════════════════════════════════════════ -->
   <script>
     // ═══════════════════════════════════════════════════════════
     // CONFIG
     // ═══════════════════════════════════════════════════════════
     const SUPABASE_URL = 'https://bpgvpuojngdztlylusao.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gUbvS5reDjhMF9Lv1DTIyA_40G0IDQB';
+    const SUPER_ADMIN_EMAIL = 'SuperAdmin_pos@bangcairot.com';
 
     const { createClient } = supabase;
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        storageKey: 'bct-admin-auth'
-      }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'bct-admin-auth' }
     });
 
     // ═══════════════════════════════════════════════════════════
@@ -692,42 +454,15 @@
     // ═══════════════════════════════════════════════════════════
     // UTILS
     // ═══════════════════════════════════════════════════════════
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-    function fmtDate(ts) {
-      if (!ts) return '—';
-      const d = new Date(ts);
-      return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-    function fmtDateTime(ts) {
-      if (!ts) return '—';
-      const d = new Date(ts);
-      return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    }
-    function fmtTimeAgo(ts) {
-      if (!ts) return '—';
-      const diff = Date.now() - new Date(ts).getTime();
-      const m = Math.floor(diff / 60000);
-      if (m < 1) return 'เมื่อกี้';
-      if (m < 60) return `${m} นาทีที่แล้ว`;
-      const h = Math.floor(m / 60);
-      if (h < 24) return `${h} ชั่วโมงที่แล้ว`;
-      const d = Math.floor(h / 24);
-      if (d < 30) return `${d} วันที่แล้ว`;
-      return fmtDate(ts);
-    }
-    function numStep(id, delta, min = 0, max = 999999) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const cur = Number(el.value) || 0;
-      el.value = Math.max(min, Math.min(max, cur + delta));
-    }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function fmtDate(ts) { if (!ts) return '—'; const d = new Date(ts); return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function fmtDateTime(ts) { if (!ts) return '—'; const d = new Date(ts); return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); }
+    function fmtTimeAgo(ts) { if (!ts) return '—'; const diff = Date.now() - new Date(ts).getTime(); const m = Math.floor(diff / 60000); if (m < 1) return 'เมื่อกี้'; if (m < 60) return `${m} นาทีที่แล้ว`; const h = Math.floor(m / 60); if (h < 24) return `${h} ชั่วโมงที่แล้ว`; const d = Math.floor(h / 24); if (d < 30) return `${d} วันที่แล้ว`; return fmtDate(ts); }
+    function numStep(id, delta, min = 0, max = 999999) { const el = document.getElementById(id); if (!el) return; const cur = Number(el.value) || 0; el.value = Math.max(min, Math.min(max, cur + delta)); }
     function showToast(msg, type = 'success') {
-      const c = document.getElementById('toast-container');
-      const el = document.createElement('div');
+      const c = document.getElementById('toast-container'); const el = document.createElement('div');
       const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'warning' ? 'bg-amber-500 text-zinc-950' : 'bg-emerald-600 text-white';
-      el.className = `${cls} px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-opacity duration-200 flex items-center gap-2`;
+      el.className = `${cls} px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-opacity duration-200`;
       el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
       c.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
@@ -737,42 +472,23 @@
       document.getElementById('confirm-text').textContent = text;
       const okBtn = document.getElementById('confirm-ok-btn');
       okBtn.textContent = opts.okText || 'ยืนยัน';
-      okBtn.className = opts.danger
-        ? 'flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold'
-        : 'flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold';
+      okBtn.className = opts.danger ? 'flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold' : 'flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold';
       confirmCallback = cb;
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
-    function closeConfirm() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      confirmCallback = null;
-    }
-    function runConfirm() {
-      const cb = confirmCallback;
-      closeConfirm();
-      if (cb) cb();
-    }
+    function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; }
+    function runConfirm() { const cb = confirmCallback; closeConfirm(); if (cb) cb(); }
 
     // ═══════════════════════════════════════════════════════════
-    // THEME (auto + manual)
+    // THEME
     // ═══════════════════════════════════════════════════════════
     function initTheme() {
       const saved = localStorage.getItem('bct-admin-theme');
       if (saved === 'dark') document.documentElement.classList.add('dark');
       else if (saved === 'light') document.documentElement.classList.remove('dark');
-      else {
-        // Auto — follow system
-        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      }
-      // Listen for system changes (only if no manual override)
+      else document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem('bct-admin-theme')) {
-          document.documentElement.classList.toggle('dark', e.matches);
-        }
+        if (!localStorage.getItem('bct-admin-theme')) document.documentElement.classList.toggle('dark', e.matches);
       });
     }
     function toggleTheme() {
@@ -786,20 +502,11 @@
     function toggleSidebar() {
       const sb = document.getElementById('sidebar');
       const ov = document.getElementById('sidebar-overlay');
-      const isOpen = sb.classList.contains('open');
-      if (isOpen) {
-        sb.classList.remove('open');
-        ov.classList.add('hidden');
-      } else {
-        sb.classList.add('open');
-        ov.classList.remove('hidden');
-      }
+      if (sb.classList.contains('open')) { sb.classList.remove('open'); ov.classList.add('hidden'); }
+      else { sb.classList.add('open'); ov.classList.remove('hidden'); }
     }
-    // Close sidebar when clicking a nav item on mobile
     document.addEventListener('click', (e) => {
-      if (e.target.closest('.nav-btn') && window.innerWidth < 1024) {
-        setTimeout(toggleSidebar, 150);
-      }
+      if (e.target.closest('.nav-btn') && window.innerWidth < 1024) setTimeout(toggleSidebar, 150);
     });
 
     // ═══════════════════════════════════════════════════════════
@@ -807,34 +514,20 @@
     // ═══════════════════════════════════════════════════════════
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        await handleAuthSession(session);
-      } else {
-        showLogin();
-      }
-      // Listen for auth changes
+      if (session) await handleAuthSession(session); else showLogin();
       sb.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session) {
-          await handleAuthSession(session);
-        } else if (event === 'SIGNED_OUT') {
-          showLogin();
-        }
+        if (event === 'SIGNED_IN' && session) await handleAuthSession(session);
+        else if (event === 'SIGNED_OUT') showLogin();
       });
     }
 
     async function handleAuthSession(session) {
       currentUser = session.user;
-      // Check admin role
-      const { data, error } = await sb
-        .from('admins')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .single();
+      const { data, error } = await sb.from('bct_admins').select('*').eq('user_id', currentUser.id).maybeSingle();
       if (error || !data) {
-        // Not an admin → sign out
         await sb.auth.signOut();
         showLogin();
-        document.getElementById('login-error-text').textContent = 'บัญชีนี้ไม่มีสิทธิ์ Super Admin — กรุณาติดต่อผู้ดูแลระบบ';
+        document.getElementById('login-error-text').textContent = `บัญชีนี้ไม่มีสิทธิ์ Super Admin — ต้องเป็น ${SUPER_ADMIN_EMAIL} (UID: ${currentUser.id.slice(0,8)}...)`;
         document.getElementById('login-error').classList.remove('hidden');
         return;
       }
@@ -847,10 +540,8 @@
     function showLogin() {
       document.getElementById('view-login').classList.remove('hidden');
       document.getElementById('view-app').classList.add('hidden');
-      currentUser = null;
-      currentAdmin = null;
+      currentUser = null; currentAdmin = null;
     }
-
     function showApp() {
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-app').classList.remove('hidden');
@@ -868,13 +559,9 @@
       const spinner = document.getElementById('login-spinner');
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
-      btn.disabled = true;
-      btnText.textContent = 'กำลังเข้าสู่ระบบ...';
-      spinner.classList.remove('hidden');
+      btn.disabled = true; btnText.textContent = 'กำลังเข้าสู่ระบบ...'; spinner.classList.remove('hidden');
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-      btnText.textContent = 'เข้าสู่ระบบ';
-      spinner.classList.add('hidden');
+      btn.disabled = false; btnText.textContent = 'เข้าสู่ระบบ'; spinner.classList.add('hidden');
       if (error) {
         document.getElementById('login-error-text').textContent = error.message;
         errEl.classList.remove('hidden');
@@ -895,7 +582,7 @@
     const TAB_META = {
       dashboard: { title: 'ภาพรวม', subtitle: 'สรุปข้อมูลระบบ' },
       pending: { title: 'รออนุมัติ', subtitle: 'คำขอเปิดร้านที่รอการอนุมัติ' },
-      orgs: { title: 'ร้านค้าทั้งหมด', subtitle: 'จัดการทุกร้านในระบบ' },
+      orgs: { title: 'องค์กรทั้งหมด', subtitle: 'จัดการทุกองค์กรในระบบ' },
       analytics: { title: 'สถิติการเข้าใช้', subtitle: 'วิเคราะห์ผู้เข้าเว็บและการใช้งาน' },
       audit: { title: 'บันทึกการทำงาน', subtitle: 'ประวัติการกระทำของ Admin' },
       settings: { title: 'ตั้งค่าระบบ', subtitle: 'การตั้งค่าทั่วไปและผู้ดูแล' }
@@ -914,7 +601,6 @@
       const meta = TAB_META[tab] || TAB_META.dashboard;
       document.getElementById('page-title').textContent = meta.title;
       document.getElementById('page-subtitle').textContent = meta.subtitle;
-      // Load data for tab
       if (tab === 'dashboard') renderDashboard();
       else if (tab === 'pending') renderPending();
       else if (tab === 'orgs') renderOrgs();
@@ -923,10 +609,7 @@
       else if (tab === 'settings') renderSettings();
     }
 
-    function refreshCurrentTab() {
-      switchTab(currentTab);
-      showToast('รีเฟรชแล้ว');
-    }
+    function refreshCurrentTab() { switchTab(currentTab); showToast('รีเฟรชแล้ว'); }
 
     // ═══════════════════════════════════════════════════════════
     // DATA LOADING
@@ -937,62 +620,41 @@
     }
 
     async function loadOrgs() {
-      const { data, error } = await sb
-        .from('orgs')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) {
-        console.error('loadOrgs:', error);
-        showToast('โหลดข้อมูลร้านค้าล้มเหลว', 'error');
-        return;
-      }
+      const { data, error } = await sb.from('bct_organizations').select('*').order('created_at', { ascending: false });
+      if (error) { console.error('loadOrgs:', error); showToast('โหลดข้อมูลองค์กรล้มเหลว', 'error'); return; }
       orgsCache = data || [];
       pendingCache = orgsCache.filter(o => o.status === 'PENDING');
       updatePendingBadge();
     }
 
     async function loadAudit() {
-      const { data, error } = await sb
-        .from('audit_log')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (error) {
-        console.error('loadAudit:', error);
-        return;
-      }
+      const { data, error } = await sb.from('bct_audit_log').select('*').order('created_at', { ascending: false }).limit(200);
+      if (error) { console.error('loadAudit:', error); return; }
       auditCache = data || [];
     }
 
     function updatePendingBadge() {
       const badge = document.getElementById('nav-pending-badge');
       const count = pendingCache.length;
-      if (count > 0) {
-        badge.textContent = count > 99 ? '99+' : count;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      if (count > 0) { badge.textContent = count > 99 ? '99+' : count; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
     }
 
     // ═══════════════════════════════════════════════════════════
-    // REALTIME (auto-refresh)
+    // REALTIME
     // ═══════════════════════════════════════════════════════════
     function initRealtime() {
       if (realtimeChannel) return;
-      realtimeChannel = sb
-        .channel('admin-realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'orgs' }, () => {
+      realtimeChannel = sb.channel('admin-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bct_organizations' }, () => {
           loadOrgs().then(() => {
             if (currentTab === 'dashboard') renderDashboard();
             if (currentTab === 'pending') renderPending();
             if (currentTab === 'orgs') renderOrgs();
           });
         })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'audit_log' }, () => {
-          loadAudit().then(() => {
-            if (currentTab === 'audit') renderAudit();
-          });
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bct_audit_log' }, () => {
+          loadAudit().then(() => { if (currentTab === 'audit') renderAudit(); });
         })
         .subscribe();
     }
@@ -1006,28 +668,20 @@
       const active = orgsCache.filter(o => o.status === 'ACTIVE').length;
       const pro = orgsCache.filter(o => o.tier === 'PRO').length;
       const trial = orgsCache.filter(o => o.tier === 'TRIAL').length;
-      const free = orgsCache.filter(o => o.tier === 'FREE').length;
-      const suspended = orgsCache.filter(o => o.status === 'SUSPENDED').length;
 
-      // Today's visitors
       const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-      const { count: todayVisits } = await sb
-        .from('visits')
-        .select('*', { count: 'exact', head: true })
-        .gte('created_at', todayStart.toISOString());
+      const { count: todayVisits } = await sb.from('bct_visits').select('*', { count: 'exact', head: true }).gte('created_at', todayStart.toISOString());
 
       document.getElementById('dash-stats').innerHTML = `
-        ${statCard('i-orgs', 'ร้านค้าทั้งหมด', total, 'text-emerald-500', 'bg-emerald-500/10')}
+        ${statCard('i-orgs', 'องค์กรทั้งหมด', total, 'text-emerald-500', 'bg-emerald-500/10')}
         ${statCard('i-pending', 'รออนุมัติ', pending, pending > 0 ? 'text-rose-500' : 'text-zinc-500', pending > 0 ? 'bg-rose-500/10' : 'bg-zinc-500/10')}
         ${statCard('i-users', 'Active', active, 'text-blue-500', 'bg-blue-500/10')}
         ${statCard('i-eye', 'ผู้เข้าเว็บวันนี้', todayVisits || 0, 'text-purple-500', 'bg-purple-500/10')}
       `;
 
-      // Pending list (top 5)
       const pendingList = document.getElementById('dash-pending-list');
-      if (pendingCache.length === 0) {
-        pendingList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-6">ไม่มีรายการรออนุมัติ</div>`;
-      } else {
+      if (pendingCache.length === 0) pendingList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-6">ไม่มีรายการรออนุมัติ</div>`;
+      else {
         pendingList.innerHTML = pendingCache.slice(0, 5).map(o => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
             <div class="min-w-0 flex-1">
@@ -1039,40 +693,34 @@
         `).join('');
       }
 
-      // Activity list (top 5)
       const actList = document.getElementById('dash-activity-list');
-      if (auditCache.length === 0) {
-        actList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-6">ยังไม่มีกิจกรรม</div>`;
-      } else {
+      if (auditCache.length === 0) actList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-6">ยังไม่มีกิจกรรม</div>`;
+      else {
         actList.innerHTML = auditCache.slice(0, 5).map(a => {
           const meta = activityLabel(a.action);
-          return `
-            <div class="flex items-start gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <div class="w-7 h-7 rounded-lg ${meta.bg} flex items-center justify-center shrink-0">
-                <svg class="icon w-3.5 h-3.5 ${meta.color}" aria-hidden="true"><use href="#${meta.icon}"/></svg>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-medium truncate">${meta.label}</div>
-                <div class="text-[10px] text-zinc-500 truncate">${fmtTimeAgo(a.created_at)}</div>
-              </div>
+          return `<div class="flex items-start gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="w-7 h-7 rounded-lg ${meta.bg} flex items-center justify-center shrink-0">
+              <svg class="icon w-3.5 h-3.5 ${meta.color}" aria-hidden="true"><use href="#${meta.icon}"/></svg>
             </div>
-          `;
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-medium truncate">${meta.label}</div>
+              <div class="text-[10px] text-zinc-500 truncate">${fmtTimeAgo(a.created_at)}</div>
+            </div>
+          </div>`;
         }).join('');
       }
     }
 
     function statCard(icon, label, value, colorCls, bgCls) {
-      return `
-        <div class="stat-card bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <div class="w-9 h-9 rounded-xl ${bgCls} flex items-center justify-center">
-              <svg class="icon w-4 h-4 ${colorCls}" aria-hidden="true"><use href="#${icon}"/></svg>
-            </div>
+      return `<div class="stat-card bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-9 h-9 rounded-xl ${bgCls} flex items-center justify-center">
+            <svg class="icon w-4 h-4 ${colorCls}" aria-hidden="true"><use href="#${icon}"/></svg>
           </div>
-          <div class="text-2xl font-bold font-mono tracking-tight">${value}</div>
-          <div class="text-[11px] text-zinc-500 mt-1">${label}</div>
         </div>
-      `;
+        <div class="text-2xl font-bold font-mono tracking-tight">${value}</div>
+        <div class="text-[11px] text-zinc-500 mt-1">${label}</div>
+      </div>`;
     }
 
     function activityLabel(action) {
@@ -1113,54 +761,48 @@
       `;
 
       if (pending.length === 0) {
-        list.innerHTML = `
-          <div class="text-center py-12">
-            <svg class="icon w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-700 mb-3" aria-hidden="true"><use href="#i-check"/></svg>
-            <div class="text-sm font-medium text-zinc-500">ไม่มีรายการรออนุมัติ</div>
-            <div class="text-xs text-zinc-400 mt-1">ทุกร้านค้าได้รับการอนุมัติแล้ว</div>
-          </div>
-        `;
+        list.innerHTML = `<div class="text-center py-12">
+          <svg class="icon w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-700 mb-3" aria-hidden="true"><use href="#i-check"/></svg>
+          <div class="text-sm font-medium text-zinc-500">ไม่มีรายการรออนุมัติ</div>
+          <div class="text-xs text-zinc-400 mt-1">ทุกองค์กรได้รับการอนุมัติแล้ว</div>
+        </div>`;
         return;
       }
 
       list.innerHTML = pending.map(o => {
         const providerCls = o.auth_provider === 'google' ? 'bg-blue-500/10 text-blue-500' : o.auth_provider === 'line' ? 'bg-green-500/10 text-green-500' : 'bg-zinc-500/10 text-zinc-500';
         const planCls = o.plan === 'PRO' ? 'bg-amber-500/10 text-amber-500' : o.plan === 'TRIAL' ? 'bg-purple-500/10 text-purple-500' : 'bg-zinc-500/10 text-zinc-500';
-        return `
-          <div class="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-            <div class="flex items-start justify-between gap-3 mb-3">
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold truncate">${escapeHtml(o.store_name)}</div>
-                <div class="text-xs text-zinc-500 mt-0.5 truncate">${escapeHtml(o.owner_name || '—')} • ${escapeHtml(o.owner_email || '—')}</div>
-                <div class="flex items-center gap-1.5 mt-2 flex-wrap">
-                  <span class="pill ${providerCls}">${escapeHtml(o.auth_provider || 'email')}</span>
-                  <span class="pill ${planCls}">plan: ${escapeHtml(o.plan || 'FREE')}</span>
-                  <span class="pill bg-zinc-500/10 text-zinc-500">${fmtTimeAgo(o.created_at)}</span>
-                </div>
+        return `<div class="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold truncate">${escapeHtml(o.store_name)}</div>
+              <div class="text-xs text-zinc-500 mt-0.5 truncate">${escapeHtml(o.owner_name || '—')} • ${escapeHtml(o.owner_email || '—')}</div>
+              <div class="flex items-center gap-1.5 mt-2 flex-wrap">
+                <span class="pill ${providerCls}">${escapeHtml(o.auth_provider || 'email')}</span>
+                <span class="pill ${planCls}">plan: ${escapeHtml(o.plan || 'FREE')}</span>
+                <span class="pill bg-zinc-500/10 text-zinc-500">${fmtTimeAgo(o.created_at)}</span>
               </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mb-3">
-              <div class="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div class="text-[10px] text-zinc-500">โทรศัพท์</div>
-                <div class="text-xs font-medium truncate">${escapeHtml(o.owner_phone || '—')}</div>
-              </div>
-              <div class="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div class="text-[10px] text-zinc-500">วันที่ขอ</div>
-                <div class="text-xs font-medium">${fmtDate(o.created_at)}</div>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="openApproveModal('${o.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>
-                อนุมัติ
-              </button>
-              <button onclick="rejectOrg('${o.id}')" class="flex-1 py-2 rounded-xl border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold flex items-center justify-center gap-1.5">
-                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-x-circle"/></svg>
-                ปฏิเสธ
-              </button>
             </div>
           </div>
-        `;
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div class="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+              <div class="text-[10px] text-zinc-500">โทรศัพท์</div>
+              <div class="text-xs font-medium truncate">${escapeHtml(o.owner_phone || '—')}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+              <div class="text-[10px] text-zinc-500">วันที่ขอ</div>
+              <div class="text-xs font-medium">${fmtDate(o.created_at)}</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openApproveModal('${o.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+              <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>อนุมัติ
+            </button>
+            <button onclick="rejectOrg('${o.id}')" class="flex-1 py-2 rounded-xl border border-rose-500/40 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-x-circle"/></svg>ปฏิเสธ
+            </button>
+          </div>
+        </div>`;
       }).join('');
     }
 
@@ -1170,7 +812,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════
-    // APPROVE MODAL
+    // APPROVE
     // ═══════════════════════════════════════════════════════════
     function openApproveModal(orgId) {
       const org = orgsCache.find(o => o.id === orgId);
@@ -1181,28 +823,24 @@
         <div class="text-[11px] text-zinc-500">${escapeHtml(org.owner_email || '—')} • ${escapeHtml(org.owner_phone || '—')}</div>
         <div class="text-[11px] text-zinc-500 mt-1">ขอเมื่อ ${fmtDateTime(org.created_at)}</div>
       `;
-      // Default to TRIAL if plan was TRIAL or FREE
       approveTier = org.plan === 'PRO' ? 'PRO' : 'TRIAL';
       setApproveTier(approveTier);
       document.getElementById('approve-days').value = approveTier === 'TRIAL' ? 7 : 30;
       document.getElementById('approve-note').value = '';
       document.getElementById('approve-modal').classList.remove('hidden');
     }
-    function closeApproveModal() {
-      document.getElementById('approve-modal').classList.add('hidden');
-    }
+    function closeApproveModal() { document.getElementById('approve-modal').classList.add('hidden'); }
     function setApproveTier(t) {
       approveTier = t;
       document.querySelectorAll('.tier-btn').forEach(btn => {
         const isActive = btn.dataset.tier === t;
         const color = t === 'PRO' ? 'emerald' : t === 'TRIAL' ? 'purple' : 'zinc';
         btn.className = isActive
-          ? `tier-btn py-2 rounded-lg text-xs font-semibold border bg-${color === 'emerald' ? 'emerald' : color === 'purple' ? 'purple' : 'zinc'}-600 border-${color === 'emerald' ? 'emerald' : color === 'purple' ? 'purple' : 'zinc'}-600 text-white`
+          ? `tier-btn py-2 rounded-lg text-xs font-semibold border bg-${color}-600 border-${color}-600 text-white`
           : 'tier-btn py-2 rounded-lg text-xs font-semibold border border-zinc-300 dark:border-zinc-700';
       });
       const durWrap = document.getElementById('approve-duration-wrap');
-      if (t === 'FREE') durWrap.classList.add('hidden');
-      else durWrap.classList.remove('hidden');
+      if (t === 'FREE') durWrap.classList.add('hidden'); else durWrap.classList.remove('hidden');
     }
 
     async function submitApprove(e) {
@@ -1211,15 +849,10 @@
       const days = Number(document.getElementById('approve-days').value) || 0;
       const note = document.getElementById('approve-note').value.trim();
       const submitBtn = document.getElementById('approve-submit');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'กำลังบันทึก...';
+      submitBtn.disabled = true; submitBtn.textContent = 'กำลังบันทึก...';
 
       const now = new Date();
-      const update = {
-        status: 'ACTIVE',
-        plan: approveTier,
-        tier: approveTier
-      };
+      const update = { status: 'ACTIVE', plan: approveTier, tier: approveTier };
       if (approveTier === 'TRIAL') {
         update.trial_start = now.toISOString();
         update.trial_end = new Date(now.getTime() + days * 86400000).toISOString();
@@ -1227,34 +860,22 @@
         update.pro_start = now.toISOString();
         update.pro_end = new Date(now.getTime() + days * 86400000).toISOString();
       } else {
-        update.trial_start = null;
-        update.trial_end = null;
-        update.pro_start = null;
-        update.pro_end = null;
+        update.trial_start = null; update.trial_end = null; update.pro_start = null; update.pro_end = null;
       }
 
-      const { error } = await sb.from('orgs').update(update).eq('id', orgId);
-      if (error) {
-        showToast('อนุมัติล้มเหลว: ' + error.message, 'error');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'อนุมัติ';
-        return;
-      }
+      const { error } = await sb.from('bct_organizations').update(update).eq('id', orgId);
+      if (error) { showToast('อนุมัติล้มเหลว: ' + error.message, 'error'); submitBtn.disabled = false; submitBtn.textContent = 'อนุมัติ'; return; }
 
-      // Audit log
-      await sb.from('audit_log').insert({
-        org_id: orgId,
+      await sb.from('bct_audit_log').insert({
+        organization_id: orgId,
         action: approveTier === 'PRO' ? 'approve_pro' : approveTier === 'TRIAL' ? 'approve_trial' : 'approve_free',
         by_user: currentUser.id,
         meta: { days, note, tier: approveTier }
       });
 
       showToast(`อนุมัติเป็น ${approveTier}${days ? ` ${days} วัน` : ''} สำเร็จ`);
-      closeApproveModal();
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'อนุมัติ';
-      await loadOrgs();
-      await loadAudit();
+      closeApproveModal(); submitBtn.disabled = false; submitBtn.textContent = 'อนุมัติ';
+      await loadOrgs(); await loadAudit();
       if (currentTab === 'dashboard') renderDashboard();
       if (currentTab === 'pending') renderPending();
       if (currentTab === 'orgs') renderOrgs();
@@ -1263,18 +884,15 @@
     async function rejectOrg(orgId) {
       const org = orgsCache.find(o => o.id === orgId);
       if (!org) return;
-      showConfirm('ปฏิเสธคำขอ?', `ปฏิเสธ "${org.store_name}" — ร้านจะไม่สามารถใช้งานได้`, async () => {
-        const { error } = await sb.from('orgs').update({ status: 'SUSPENDED' }).eq('id', orgId);
+      showConfirm('ปฏิเสธคำขอ?', `ปฏิเสธ "${org.store_name}" — องค์กรจะไม่สามารถใช้งานได้`, async () => {
+        const { error } = await sb.from('bct_organizations').update({ status: 'SUSPENDED' }).eq('id', orgId);
         if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
-        await sb.from('audit_log').insert({
-          org_id: orgId,
-          action: 'reject',
-          by_user: currentUser.id,
+        await sb.from('bct_audit_log').insert({
+          organization_id: orgId, action: 'reject', by_user: currentUser.id,
           meta: { store_name: org.store_name }
         });
         showToast(`ปฏิเสธ ${org.store_name} แล้ว`);
-        await loadOrgs();
-        await loadAudit();
+        await loadOrgs(); await loadAudit();
         if (currentTab === 'pending') renderPending();
         if (currentTab === 'dashboard') renderDashboard();
       }, { danger: true, okText: 'ปฏิเสธ' });
@@ -1293,7 +911,6 @@
       if (tierFilter !== 'all') list = list.filter(o => o.tier === tierFilter);
       if (statusFilter !== 'all') list = list.filter(o => o.status === statusFilter);
 
-      // Summary
       document.getElementById('orgs-summary').innerHTML = `
         ${sumCard('FREE', orgsCache.filter(o => o.tier === 'FREE').length, 'zinc')}
         ${sumCard('TRIAL', orgsCache.filter(o => o.tier === 'TRIAL').length, 'purple')}
@@ -1302,75 +919,60 @@
       `;
 
       const table = document.getElementById('orgs-table');
-      if (list.length === 0) {
-        table.innerHTML = `<div class="text-center text-xs text-zinc-400 py-10">ไม่พบร้านค้า</div>`;
-        return;
-      }
+      if (list.length === 0) { table.innerHTML = `<div class="text-center text-xs text-zinc-400 py-10">ไม่พบองค์กร</div>`; return; }
 
-      table.innerHTML = `
-        <table class="w-full min-w-[800px]">
-          <thead class="bg-zinc-50 dark:bg-zinc-950 text-[10px] text-zinc-500 uppercase tracking-wider">
-            <tr>
-              <th class="text-left p-3 font-semibold">ร้านค้า</th>
-              <th class="text-left p-3 font-semibold">Tier</th>
-              <th class="text-left p-3 font-semibold">สถานะ</th>
-              <th class="text-left p-3 font-semibold">หมดอายุ</th>
-              <th class="text-left p-3 font-semibold">สมัคร</th>
-              <th class="text-right p-3 font-semibold">จัดการ</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list.map(o => {
-              const tierCls = o.tier === 'PRO' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : o.tier === 'TRIAL' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400' : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400';
-              const statusCls = o.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : o.status === 'PENDING' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-zinc-500/10 text-zinc-500';
-              const expiry = o.tier === 'TRIAL' ? o.trial_end : o.tier === 'PRO' ? o.pro_end : null;
-              const expired = expiry && new Date(expiry) < new Date();
-              return `
-                <tr class="border-t border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                  <td class="p-3">
-                    <div class="text-xs font-semibold">${escapeHtml(o.store_name)}</div>
-                    <div class="text-[10px] text-zinc-500">${escapeHtml(o.owner_email || '—')}</div>
-                  </td>
-                  <td class="p-3"><span class="pill ${tierCls}">${o.tier}</span></td>
-                  <td class="p-3"><span class="pill ${statusCls}">${o.status}</span></td>
-                  <td class="p-3 text-[11px] font-mono ${expired ? 'text-rose-500' : 'text-zinc-500'}">${expiry ? fmtDate(expiry) : '—'}</td>
-                  <td class="p-3 text-[11px] text-zinc-500">${fmtDate(o.created_at)}</td>
-                  <td class="p-3 text-right">
-                    <div class="inline-flex gap-1">
-                      ${o.status === 'PENDING' ? `<button onclick="openApproveModal('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold">อนุมัติ</button>` : ''}
-                      ${o.status === 'ACTIVE' ? `<button onclick="openApproveModal('${o.id}')" class="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[10px] font-medium hover:border-emerald-500">แก้ Tier</button>` : ''}
-                      ${o.status === 'ACTIVE' ? `<button onclick="suspendOrg('${o.id}')" class="px-2 py-1 rounded-lg border border-rose-500/40 text-rose-500 text-[10px] font-medium hover:bg-rose-500/10">ระงับ</button>` : ''}
-                      ${o.status === 'SUSPENDED' ? `<button onclick="resumeOrg('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold">คืนสถานะ</button>` : ''}
-                    </div>
-                  </td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
+      table.innerHTML = `<table class="w-full min-w-[800px]">
+        <thead class="bg-zinc-50 dark:bg-zinc-950 text-[10px] text-zinc-500 uppercase tracking-wider">
+          <tr>
+            <th class="text-left p-3 font-semibold">องค์กร</th>
+            <th class="text-left p-3 font-semibold">Tier</th>
+            <th class="text-left p-3 font-semibold">สถานะ</th>
+            <th class="text-left p-3 font-semibold">หมดอายุ</th>
+            <th class="text-left p-3 font-semibold">สมัคร</th>
+            <th class="text-right p-3 font-semibold">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(o => {
+            const tierCls = o.tier === 'PRO' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : o.tier === 'TRIAL' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400' : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400';
+            const statusCls = o.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : o.status === 'PENDING' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-zinc-500/10 text-zinc-500';
+            const expiry = o.tier === 'TRIAL' ? o.trial_end : o.tier === 'PRO' ? o.pro_end : null;
+            const expired = expiry && new Date(expiry) < new Date();
+            return `<tr class="border-t border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+              <td class="p-3">
+                <div class="text-xs font-semibold">${escapeHtml(o.store_name)}</div>
+                <div class="text-[10px] text-zinc-500">${escapeHtml(o.owner_email || '—')}</div>
+              </td>
+              <td class="p-3"><span class="pill ${tierCls}">${o.tier}</span></td>
+              <td class="p-3"><span class="pill ${statusCls}">${o.status}</span></td>
+              <td class="p-3 text-[11px] font-mono ${expired ? 'text-rose-500' : 'text-zinc-500'}">${expiry ? fmtDate(expiry) : '—'}</td>
+              <td class="p-3 text-[11px] text-zinc-500">${fmtDate(o.created_at)}</td>
+              <td class="p-3 text-right">
+                <div class="inline-flex gap-1">
+                  ${o.status === 'PENDING' ? `<button onclick="openApproveModal('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold">อนุมัติ</button>` : ''}
+                  ${o.status === 'ACTIVE' ? `<button onclick="openApproveModal('${o.id}')" class="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[10px] font-medium hover:border-emerald-500">แก้ Tier</button>` : ''}
+                  ${o.status === 'ACTIVE' ? `<button onclick="suspendOrg('${o.id}')" class="px-2 py-1 rounded-lg border border-rose-500/40 text-rose-500 text-[10px] font-medium hover:bg-rose-500/10">ระงับ</button>` : ''}
+                  ${o.status === 'SUSPENDED' ? `<button onclick="resumeOrg('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-semibold">คืนสถานะ</button>` : ''}
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
     }
 
     function sumCard(label, count, color) {
       const cls = { zinc: 'text-zinc-500 bg-zinc-500/10 border-zinc-500/30', purple: 'text-purple-500 bg-purple-500/10 border-purple-500/30', amber: 'text-amber-500 bg-amber-500/10 border-amber-500/30', rose: 'text-rose-500 bg-rose-500/10 border-rose-500/30' }[color];
-      return `
-        <div class="border rounded-xl p-3 ${cls}">
-          <div class="text-[10px] font-medium">${label}</div>
-          <div class="text-2xl font-bold font-mono">${count}</div>
-        </div>
-      `;
+      return `<div class="border rounded-xl p-3 ${cls}"><div class="text-[10px] font-medium">${label}</div><div class="text-2xl font-bold font-mono">${count}</div></div>`;
     }
 
     async function suspendOrg(orgId) {
       const org = orgsCache.find(o => o.id === orgId);
       if (!org) return;
-      showConfirm('ระงับบัญชี?', `ระงับ "${org.store_name}" — ร้านจะไม่สามารถใช้งานได้`, async () => {
-        const { error } = await sb.from('orgs').update({ status: 'SUSPENDED' }).eq('id', orgId);
+      showConfirm('ระงับบัญชี?', `ระงับ "${org.store_name}" — องค์กรจะไม่สามารถใช้งานได้`, async () => {
+        const { error } = await sb.from('bct_organizations').update({ status: 'SUSPENDED' }).eq('id', orgId);
         if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
-        await sb.from('audit_log').insert({
-          org_id: orgId, action: 'suspend', by_user: currentUser.id,
-          meta: { store_name: org.store_name }
-        });
+        await sb.from('bct_audit_log').insert({ organization_id: orgId, action: 'suspend', by_user: currentUser.id, meta: { store_name: org.store_name } });
         showToast(`ระงับ ${org.store_name} แล้ว`);
         await loadOrgs(); await loadAudit();
         if (currentTab === 'orgs') renderOrgs();
@@ -1381,12 +983,9 @@
     async function resumeOrg(orgId) {
       const org = orgsCache.find(o => o.id === orgId);
       if (!org) return;
-      const { error } = await sb.from('orgs').update({ status: 'ACTIVE' }).eq('id', orgId);
+      const { error } = await sb.from('bct_organizations').update({ status: 'ACTIVE' }).eq('id', orgId);
       if (error) { showToast('ล้มเหลว: ' + error.message, 'error'); return; }
-      await sb.from('audit_log').insert({
-        org_id: orgId, action: 'resume', by_user: currentUser.id,
-        meta: { store_name: org.store_name }
-      });
+      await sb.from('bct_audit_log').insert({ organization_id: orgId, action: 'resume', by_user: currentUser.id, meta: { store_name: org.store_name } });
       showToast(`คืนสถานะ ${org.store_name} แล้ว`);
       await loadOrgs(); await loadAudit();
       if (currentTab === 'orgs') renderOrgs();
@@ -1394,7 +993,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════
-    // RENDER: ANALYTICS
+    // ANALYTICS
     // ═══════════════════════════════════════════════════════════
     function setAnalyticsRange(r) {
       analyticsRange = r;
@@ -1421,20 +1020,17 @@
       else if (analyticsRange === '7d') { startDate = new Date(now); startDate.setDate(now.getDate() - 7); }
       else if (analyticsRange === '30d') { startDate = new Date(now); startDate.setDate(now.getDate() - 30); }
 
-      // Load visits
-      let visitsQuery = sb.from('visits').select('*').order('created_at', { ascending: false }).limit(5000);
-      if (startDate) visitsQuery = visitsQuery.gte('created_at', startDate.toISOString());
-      const { data: visits, error: vErr } = await visitsQuery;
+      let vq = sb.from('bct_visits').select('*').order('created_at', { ascending: false }).limit(5000);
+      if (startDate) vq = vq.gte('created_at', startDate.toISOString());
+      const { data: visits, error: vErr } = await vq;
       if (vErr) { showToast('โหลด visits ล้มเหลว', 'error'); return; }
       const visitsArr = visits || [];
 
-      // Load usage_log
-      let usageQuery = sb.from('usage_log').select('*').order('created_at', { ascending: false }).limit(5000);
-      if (startDate) usageQuery = usageQuery.gte('created_at', startDate.toISOString());
-      const { data: usage } = await usageQuery;
+      let uq = sb.from('bct_usage_log').select('*').order('created_at', { ascending: false }).limit(5000);
+      if (startDate) uq = uq.gte('created_at', startDate.toISOString());
+      const { data: usage } = await uq;
       const usageArr = usage || [];
 
-      // KPIs
       const uniqueSessions = new Set(visitsArr.map(v => v.session_id)).size;
       const uniqueUsers = new Set(visitsArr.filter(v => v.user_id).map(v => v.user_id)).size;
       const totalActions = usageArr.length;
@@ -1443,11 +1039,10 @@
       document.getElementById('an-stats').innerHTML = `
         ${statCard('i-eye', 'Page Views', totalVisits, 'text-emerald-500', 'bg-emerald-500/10')}
         ${statCard('i-users', 'Unique Sessions', uniqueSessions, 'text-blue-500', 'bg-blue-500/10')}
-        ${statCard('i-shield', 'Unique Users (login)', uniqueUsers, 'text-purple-500', 'bg-purple-500/10')}
+        ${statCard('i-shield', 'Unique Users', uniqueUsers, 'text-purple-500', 'bg-purple-500/10')}
         ${statCard('i-analytics', 'Total Actions', totalActions, 'text-amber-500', 'bg-amber-500/10')}
       `;
 
-      // Daily chart (last 14 days)
       const dayMap = {};
       visitsArr.forEach(v => {
         const d = new Date(v.created_at); d.setHours(0, 0, 0, 0);
@@ -1463,24 +1058,21 @@
         days.push({ ts: d.getTime(), label: `${d.getDate()}/${d.getMonth() + 1}`, count: dayMap[d.getTime()]?.size || 0 });
       }
       const maxC = Math.max(...days.map(d => d.count), 1);
-      document.getElementById('an-chart').innerHTML = `
-        <div class="flex items-end gap-1.5" style="min-width:640px; height:180px">
-          ${days.map(d => {
-            const pct = (d.count / maxC) * 100;
-            return `<div class="flex-1 flex flex-col items-center justify-end gap-1">
-              <div class="text-[10px] font-mono text-emerald-500 font-bold">${d.count}</div>
-              <div class="w-full bg-emerald-500/20 rounded-t-md relative" style="height:${Math.max(2, pct)}%; min-height:4px">
-                <div class="absolute inset-0 bg-emerald-500 rounded-t-md" style="opacity:${0.3 + pct / 200}"></div>
-              </div>
-              <div class="text-[9px] text-zinc-500">${d.label}</div>
-            </div>`;
-          }).join('')}
-        </div>
-      `;
+      document.getElementById('an-chart').innerHTML = `<div class="flex items-end gap-1.5" style="min-width:640px; height:180px">
+        ${days.map(d => {
+          const pct = (d.count / maxC) * 100;
+          return `<div class="flex-1 flex flex-col items-center justify-end gap-1">
+            <div class="text-[10px] font-mono text-emerald-500 font-bold">${d.count}</div>
+            <div class="w-full bg-emerald-500/20 rounded-t-md relative" style="height:${Math.max(2, pct)}%; min-height:4px">
+              <div class="absolute inset-0 bg-emerald-500 rounded-t-md" style="opacity:${0.3 + pct / 200}"></div>
+            </div>
+            <div class="text-[9px] text-zinc-500">${d.label}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
 
-      // Top orgs
       const orgCounts = {};
-      usageArr.forEach(u => { if (u.org_id) orgCounts[u.org_id] = (orgCounts[u.org_id] || 0) + 1; });
+      usageArr.forEach(u => { if (u.organization_id) orgCounts[u.organization_id] = (orgCounts[u.organization_id] || 0) + 1; });
       const topOrgs = Object.entries(orgCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
       const topEl = document.getElementById('an-top-orgs');
       if (topOrgs.length === 0) topEl.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
@@ -1497,7 +1089,6 @@
         }).join('');
       }
 
-      // Actions breakdown
       const actionCounts = {};
       usageArr.forEach(u => { actionCounts[u.action] = (actionCounts[u.action] || 0) + 1; });
       const topActions = Object.entries(actionCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -1505,64 +1096,55 @@
       if (topActions.length === 0) actEl.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
       else {
         const maxA = topActions[0][1];
-        actEl.innerHTML = topActions.map(([action, count]) => `
-          <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="font-medium truncate">${escapeHtml(action)}</span>
-              <span class="font-mono font-bold">${count}</span>
-            </div>
-            <div class="h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-              <div class="h-full bg-emerald-500 rounded-full" style="width:${(count / maxA) * 100}%"></div>
-            </div>
+        actEl.innerHTML = topActions.map(([action, count]) => `<div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="font-medium truncate">${escapeHtml(action)}</span>
+            <span class="font-mono font-bold">${count}</span>
           </div>
-        `).join('');
+          <div class="h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-500 rounded-full" style="width:${(count / maxA) * 100}%"></div>
+          </div>
+        </div>`).join('');
       }
     }
 
     // ═══════════════════════════════════════════════════════════
-    // RENDER: AUDIT
+    // AUDIT
     // ═══════════════════════════════════════════════════════════
     function renderAudit() {
       const list = document.getElementById('audit-list');
-      if (auditCache.length === 0) {
-        list.innerHTML = `<div class="text-center text-xs text-zinc-400 py-10">ยังไม่มีบันทึก</div>`;
-        return;
-      }
-      list.innerHTML = `
-        <table class="w-full min-w-[700px]">
-          <thead class="bg-zinc-50 dark:bg-zinc-950 text-[10px] text-zinc-500 uppercase tracking-wider">
-            <tr>
-              <th class="text-left p-3 font-semibold">เวลา</th>
-              <th class="text-left p-3 font-semibold">การกระทำ</th>
-              <th class="text-left p-3 font-semibold">ร้านค้า</th>
-              <th class="text-left p-3 font-semibold">Admin</th>
-              <th class="text-left p-3 font-semibold">รายละเอียด</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${auditCache.map(a => {
-              const org = orgsCache.find(o => o.id === a.org_id);
-              const meta = activityLabel(a.action);
-              return `
-                <tr class="border-t border-zinc-200 dark:border-zinc-800">
-                  <td class="p-3 text-[11px] text-zinc-500 whitespace-nowrap">${fmtDateTime(a.created_at)}</td>
-                  <td class="p-3"><span class="pill ${meta.bg} ${meta.color}">${meta.label}</span></td>
-                  <td class="p-3 text-[11px]">${escapeHtml(org?.store_name || a.org_id || '—')}</td>
-                  <td class="p-3 text-[11px] font-mono text-zinc-500">${escapeHtml((a.by_user || '').slice(0, 8))}</td>
-                  <td class="p-3 text-[10px] text-zinc-500 font-mono">${escapeHtml(JSON.stringify(a.meta || {}))}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
+      if (auditCache.length === 0) { list.innerHTML = `<div class="text-center text-xs text-zinc-400 py-10">ยังไม่มีบันทึก</div>`; return; }
+      list.innerHTML = `<table class="w-full min-w-[700px]">
+        <thead class="bg-zinc-50 dark:bg-zinc-950 text-[10px] text-zinc-500 uppercase tracking-wider">
+          <tr>
+            <th class="text-left p-3 font-semibold">เวลา</th>
+            <th class="text-left p-3 font-semibold">การกระทำ</th>
+            <th class="text-left p-3 font-semibold">องค์กร</th>
+            <th class="text-left p-3 font-semibold">Admin</th>
+            <th class="text-left p-3 font-semibold">รายละเอียด</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${auditCache.map(a => {
+            const org = orgsCache.find(o => o.id === a.organization_id);
+            const meta = activityLabel(a.action);
+            return `<tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class="p-3 text-[11px] text-zinc-500 whitespace-nowrap">${fmtDateTime(a.created_at)}</td>
+              <td class="p-3"><span class="pill ${meta.bg} ${meta.color}">${meta.label}</span></td>
+              <td class="p-3 text-[11px]">${escapeHtml(org?.store_name || a.organization_id || '—')}</td>
+              <td class="p-3 text-[11px] font-mono text-zinc-500">${escapeHtml((a.by_user || '').slice(0, 8))}</td>
+              <td class="p-3 text-[10px] text-zinc-500 font-mono">${escapeHtml(JSON.stringify(a.meta || {}))}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
     }
 
     function exportAuditCSV() {
       if (auditCache.length === 0) return showToast('ไม่มีข้อมูล', 'warning');
-      let csv = '\uFEFF' + 'เวลา,การกระทำ,ร้านค้า,Admin,รายละเอียด\n';
+      let csv = '\uFEFF' + 'เวลา,การกระทำ,องค์กร,Admin,รายละเอียด\n';
       auditCache.forEach(a => {
-        const org = orgsCache.find(o => o.id === a.org_id);
+        const org = orgsCache.find(o => o.id === a.organization_id);
         csv += `"${fmtDateTime(a.created_at)}","${a.action}","${(org?.store_name || '').replace(/"/g, '""')}","${a.by_user || ''}","${JSON.stringify(a.meta || {}).replace(/"/g, '""')}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1574,14 +1156,13 @@
     }
 
     // ═══════════════════════════════════════════════════════════
-    // RENDER: SETTINGS
+    // SETTINGS
     // ═══════════════════════════════════════════════════════════
     async function renderSettings() {
-      const { data: settings } = await sb.from('settings').select('*').order('key');
+      const { data: settings } = await sb.from('bct_settings').select('*').order('key');
       const list = document.getElementById('settings-list');
-      if (!settings || settings.length === 0) {
-        list.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูลการตั้งค่า</div>`;
-      } else {
+      if (!settings || settings.length === 0) list.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูลการตั้งค่า</div>`;
+      else {
         const labelMap = {
           trial_duration_days: 'ระยะเวลา TRIAL (วัน)',
           pro_monthly_price: 'ราคา PRO รายเดือน (฿)',
@@ -1593,54 +1174,41 @@
           const label = labelMap[s.key] || s.key;
           const val = s.value;
           if (typeof val === 'boolean') {
-            return `
-              <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <div>
-                  <div class="text-xs font-medium">${escapeHtml(label)}</div>
-                  <div class="text-[10px] text-zinc-500">${escapeHtml(s.key)}</div>
-                </div>
-                <div class="toggle ${val ? 'on' : ''}" onclick="updateSetting('${s.key}', ${!val})"></div>
-              </div>
-            `;
+            return `<div class="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+              <div><div class="text-xs font-medium">${escapeHtml(label)}</div><div class="text-[10px] text-zinc-500">${escapeHtml(s.key)}</div></div>
+              <button onclick="updateSetting('${s.key}', ${!val})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${val ? 'bg-emerald-600 text-white' : 'border border-zinc-300 dark:border-zinc-700'}">${val ? 'ON' : 'OFF'}</button>
+            </div>`;
           }
-          return `
-            <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <div class="text-xs font-medium mb-2">${escapeHtml(label)}</div>
-              <div class="flex gap-2">
-                <input id="set-${s.key}" type="text" value="${escapeHtml(typeof val === 'string' ? val : JSON.stringify(val))}"
-                  class="flex-1 px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-mono text-xs focus:border-emerald-500 focus:outline-none" />
-                <button onclick="updateSetting('${s.key}', document.getElementById('set-${s.key}').value)"
-                  class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">บันทึก</button>
-              </div>
+          return `<div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="text-xs font-medium mb-2">${escapeHtml(label)}</div>
+            <div class="flex gap-2">
+              <input id="set-${s.key}" type="text" value="${escapeHtml(typeof val === 'string' ? val : JSON.stringify(val))}"
+                class="flex-1 px-2.5 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-mono text-xs focus:border-emerald-500 focus:outline-none" />
+              <button onclick="updateSetting('${s.key}', document.getElementById('set-${s.key}').value)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">บันทึก</button>
             </div>
-          `;
+          </div>`;
         }).join('');
       }
 
-      // Admins list
-      const { data: admins } = await sb.from('admins').select('*').order('created_at', { ascending: false });
+      const { data: admins } = await sb.from('bct_admins').select('*').order('created_at', { ascending: false });
       const adminList = document.getElementById('admins-list');
-      if (!admins || admins.length === 0) {
-        adminList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
-      } else {
-        adminList.innerHTML = admins.map(a => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-            <div class="min-w-0 flex-1">
-              <div class="text-xs font-mono truncate">${escapeHtml(a.user_id)}</div>
-              <div class="text-[10px] text-zinc-500 mt-0.5">เพิ่มเมื่อ ${fmtDate(a.created_at)}</div>
-            </div>
-            <span class="pill ${a.role === 'superadmin' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'}">${a.role}</span>
+      if (!admins || admins.length === 0) adminList.innerHTML = `<div class="text-center text-xs text-zinc-400 py-4">ไม่มีข้อมูล</div>`;
+      else {
+        adminList.innerHTML = admins.map(a => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-mono truncate">${escapeHtml(a.user_id)}</div>
+            <div class="text-[10px] text-zinc-500 mt-0.5">เพิ่มเมื่อ ${fmtDate(a.created_at)}</div>
           </div>
-        `).join('');
+          <span class="pill ${a.role === 'superadmin' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'}">${a.role}</span>
+        </div>`).join('');
       }
     }
 
     async function updateSetting(key, value) {
-      // Parse JSON if possible
       let parsed = value;
       if (value === 'true' || value === 'false') parsed = value === 'true';
       else if (typeof value === 'string' && /^-?\d+(\.\d+)?$/.test(value)) parsed = Number(value);
-      const { error } = await sb.from('settings').update({ value: parsed, updated_by: currentUser.id, updated_at: new Date().toISOString() }).eq('key', key);
+      const { error } = await sb.from('bct_settings').update({ value: parsed, updated_by: currentUser.id, updated_at: new Date().toISOString() }).eq('key', key);
       if (error) { showToast('บันทึกล้มเหลว: ' + error.message, 'error'); return; }
       showToast('บันทึกการตั้งค่าแล้ว');
       renderSettings();
@@ -1650,7 +1218,7 @@
       const uid = document.getElementById('new-admin-uid').value.trim();
       const role = document.getElementById('new-admin-role').value;
       if (!uid) return showToast('กรุณาใส่ UID', 'warning');
-      const { error } = await sb.from('admins').insert({ user_id: uid, role, created_by: currentUser.id });
+      const { error } = await sb.from('bct_admins').insert({ user_id: uid, role, created_by: currentUser.id });
       if (error) { showToast('เพิ่มล้มเหลว: ' + error.message, 'error'); return; }
       showToast(`เพิ่ม admin ${role} แล้ว`);
       document.getElementById('new-admin-uid').value = '';
