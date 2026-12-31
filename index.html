@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" class="dark">
 <head>
@@ -80,7 +81,6 @@
     .auth-card::before { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(135deg, rgba(45,212,126,0.4), transparent, rgba(45,212,126,0.2)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
     @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
     .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 75%); background-size: 1000px 100%; animation: shimmer 1.5s infinite; }
-    /* Registration specific */
     .reg-section { transition: all 0.25s ease; }
     .reg-section.done { border-color: rgb(16 185 129 / 0.5); background-color: rgb(16 185 129 / 0.04); }
     .reg-input-valid { border-color: rgb(16 185 129) !important; }
@@ -90,13 +90,45 @@
     .form-error.show { display: block; }
     @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     .shake { animation: shake 0.3s ease-in-out; }
-    /* Offline badge */
     #offline-badge { transition: all 0.3s ease; }
     @keyframes pulse-badge { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
     .pulse-badge { animation: pulse-badge 1.5s ease-in-out infinite; }
+    /* Boot screen */
+    #boot-screen { transition: opacity 0.35s ease; }
+    #boot-screen.hidden-boot { opacity: 0; pointer-events: none; }
+    @keyframes bootDot { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.3); opacity: 1; } }
+    .boot-dot { animation: bootDot 1.2s ease-in-out infinite; }
+    /* Migration overlay */
+    #migration-overlay { transition: opacity 0.3s ease; }
+    #migration-overlay.hidden-mig { opacity: 0; pointer-events: none; }
+    @keyframes migrateFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .migrate-cloud { animation: migrateFloat 2s ease-in-out infinite; display: inline-block; }
+    @keyframes migrateSpin { to { transform: rotate(360deg); } }
+    .migrate-spin { animation: migrateSpin 1s linear infinite; display: inline-block; }
+    @keyframes migrateCheck { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+    .migrate-check { animation: migrateCheck 0.3s ease-out; display: inline-block; }
+    /* Cash pad */
+    .cash-pad-btn { transition: transform 0.08s ease, background-color 0.15s; }
+    .cash-pad-btn:active { transform: scale(0.92); }
   </style>
 </head>
 <body class="bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+
+  <!-- ══════════ BOOT SCREEN ══════════ -->
+  <div id="boot-screen" class="fixed inset-0 z-[100] bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center">
+    <div class="text-center">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-[#2dd47e] mb-3">
+        <svg class="w-8 h-8" viewBox="0 0 128 128" fill="none"><rect x="40" y="34" width="48" height="54" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3.5"/><rect x="48" y="44" width="32" height="14" rx="3" fill="currentColor" fill-opacity="0.3"/><circle cx="51" cy="70" r="3" fill="currentColor"/><circle cx="64" cy="70" r="3" fill="currentColor"/><circle cx="77" cy="70" r="3" fill="currentColor"/></svg>
+      </div>
+      <div class="font-terminal text-lg font-bold">&gt; BangCairoT_ POS</div>
+      <div class="text-xs text-zinc-500 mt-1">กำลังโหลด...</div>
+      <div class="mt-4 flex justify-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 boot-dot" style="animation-delay:0ms"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 boot-dot" style="animation-delay:150ms"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 boot-dot" style="animation-delay:300ms"></span>
+      </div>
+    </div>
+  </div>
 
   <!-- ══════════ INSTALL BANNER ══════════ -->
   <div id="install-banner" class="no-print hidden fixed bottom-24 md:bottom-6 left-3 right-3 md:left-auto md:right-6 md:w-96 z-[85] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-4 flex items-center gap-3">
@@ -126,6 +158,7 @@
         </span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-signin" onclick="switchMainView('auth');toggleAuthTab('login')" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors whitespace-nowrap">เข้าสู่ระบบ</button>
         <button id="btn-superadmin" onclick="openSuperAdmin()" title="Super Admin" class="hidden p-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </button>
@@ -146,14 +179,17 @@
     <button onclick="checkoutFromFloating()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xl flex items-center gap-2 active:scale-95 transition-all border-2 border-emerald-400/40">
       <span class="font-terminal text-sm" id="floating-total">0฿</span>
       <span class="w-px h-3 bg-white/30"></span>
-      <span class="flex items-center gap-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>ชำระ</span></span>
+      <span class="flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="floating-label">ชำระ</span>
+      </span>
     </button>
   </div>
 
   <main id="app-viewport" class="bg-zinc-50 dark:bg-zinc-950 min-h-[calc(100vh-54px)] relative">
 
     <!-- ══════════ VIEW: AUTH (LOGIN + REGISTER) ══════════ -->
-    <section id="view-auth" class="p-4 sm:p-8 flex items-center justify-center min-h-[calc(100vh-54px)]">
+    <section id="view-auth" class="hidden p-4 sm:p-8 flex items-center justify-center min-h-[calc(100vh-54px)]">
       <div class="w-full max-w-md relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm auth-card">
         <div class="text-center mb-5">
           <div class="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-[#2dd47e] mb-3">
@@ -164,6 +200,8 @@
         </div>
 
         <div id="auth-form-container">
+          <button onclick="toggleAuthTab('login')" class="hidden"></button>
+          
           <div class="grid grid-cols-2 gap-1 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 mb-4">
             <button type="button" onclick="toggleAuthTab('login')" id="tab-auth-login" class="py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white">เข้าสู่ระบบ</button>
             <button type="button" onclick="toggleAuthTab('register')" id="tab-auth-register" class="py-1.5 text-xs font-medium rounded-lg text-zinc-500">สมัครร้านค้าใหม่</button>
@@ -171,6 +209,17 @@
 
           <!-- ══════════ LOGIN FORM ══════════ -->
           <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3" autocomplete="on">
+            <button type="button" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              <span>Continue with Google</span>
+            </button>
+            <div class="relative my-1">
+              <div class="flex items-center gap-2">
+                <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+                <span class="px-3 text-[10px] text-zinc-400">หรือ</span>
+                <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+              </div>
+            </div>
             <div>
               <label class="block text-xs font-medium mb-1" for="login-email">อีเมล</label>
               <input id="login-email" type="email" required autocomplete="email" maxlength="100" inputmode="email"
@@ -196,10 +245,21 @@
             <button type="submit" id="login-submit-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors disabled:opacity-60">เข้าสู่ระบบ POS</button>
           </form>
 
-          <!-- ══════════ REGISTER FORM (IMPROVED) ══════════ -->
+          <!-- ══════════ REGISTER FORM ══════════ -->
           <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4" autocomplete="off" novalidate>
 
-            <!-- Progress indicator -->
+            <button type="button" onclick="signUpWithGoogle()" class="w-full py-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              <span>สมัครด้วย Google</span>
+            </button>
+            <div class="relative my-1">
+              <div class="flex items-center gap-2">
+                <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+                <span class="px-3 text-[10px] text-zinc-400">หรือ</span>
+                <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+              </div>
+            </div>
+
             <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">ความคืบหน้า</span>
@@ -210,7 +270,7 @@
               </div>
             </div>
 
-            <!-- ═══ Section 1: Account ═══ -->
+            <!-- Section 1 -->
             <div class="reg-section p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950" data-section="account">
               <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">1</span>
@@ -236,7 +296,6 @@
                       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                   </div>
-                  <!-- Password strength meter -->
                   <div id="pwd-meter" class="hidden mt-2">
                     <div class="flex items-center gap-2 mb-1.5">
                       <div class="h-1.5 flex-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
@@ -263,7 +322,7 @@
               </div>
             </div>
 
-            <!-- ═══ Section 2: Store ═══ -->
+            <!-- Section 2 -->
             <div class="reg-section p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950" data-section="store">
               <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">2</span>
@@ -298,7 +357,7 @@
               </div>
             </div>
 
-            <!-- ═══ Section 3: Contact ═══ -->
+            <!-- Section 3 -->
             <div class="reg-section p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950" data-section="contact">
               <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">3</span>
@@ -317,14 +376,12 @@
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label for="reg-line" class="block text-xs font-medium mb-1">LINE ID <span class="text-zinc-400">(ไม่บังคับ)</span></label>
-                    <input id="reg-line" type="text" maxlength="50"
-                      placeholder="@yourline"
+                    <input id="reg-line" type="text" maxlength="50" placeholder="@yourline"
                       class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none text-sm" />
                   </div>
                   <div>
                     <label for="reg-whatsapp" class="block text-xs font-medium mb-1">WhatsApp <span class="text-zinc-400">(ไม่บังคับ)</span></label>
-                    <input id="reg-whatsapp" type="tel" maxlength="20" inputmode="tel"
-                      placeholder="+66..."
+                    <input id="reg-whatsapp" type="tel" maxlength="20" inputmode="tel" placeholder="+66..."
                       class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none text-sm" />
                   </div>
                 </div>
@@ -335,11 +392,10 @@
             <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20 cursor-pointer">
               <input id="reg-terms" type="checkbox" required class="mt-0.5 w-4 h-4 accent-emerald-500 rounded flex-shrink-0" />
               <span class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                ข้าพเจ้ายอมรับ <button type="button" onclick="showTerms()" class="text-emerald-600 dark:text-emerald-400 underline font-medium">เงื่อนไขการใช้บริการ</button> และนโยบายความเป็นส่วนตัว
+                ข้าพเจ้ายอมรับ <button type="button" onclick="showTermsModal()" class="text-emerald-600 dark:text-emerald-400 underline font-medium">เงื่อนไขการใช้บริการ</button> และนโยบายความเป็นส่วนตัว
               </span>
             </label>
 
-            <!-- Submit -->
             <button type="submit" id="register-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               <span id="register-btn-text">สมัครสมาชิก</span>
@@ -353,7 +409,7 @@
 
           <div class="relative my-4 flex items-center">
             <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
-            <span class="px-3 text-[10px] text-zinc-400">или</span>
+            <span class="px-3 text-[10px] text-zinc-400">หรือ</span>
             <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
           </div>
 
@@ -421,7 +477,7 @@
             <div class="text-[10px] text-zinc-500">ยอดขายวันนี้</div>
             <div class="font-terminal text-sm font-bold text-emerald-600 dark:text-[#2dd47e]" id="pos-header-sales">0฿</div>
           </div>
-          <button onclick="handleLogout()" title="ออกจากระบบ" class="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-rose-500 text-zinc-500 hover:text-rose-500 transition-colors">
+          <button onclick="handleLogout()" title="ออกจากระบบ" class="hidden p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-rose-500 text-zinc-500 hover:text-rose-500 transition-colors" id="btn-pos-logout">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </div>
@@ -598,6 +654,9 @@
             <button onclick="gatedAction('scanner', () => openScanner('edit'))" class="px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-[#2dd47e] text-xs font-semibold hover:bg-emerald-500/20 flex items-center gap-1.5">
               <span>📷</span><span>เปิดกล้อง</span>
             </button>
+            <button onclick="openTrashModal()" title="ถังขยะ" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold hover:border-rose-500 hover:text-rose-500 flex items-center gap-1.5">
+              <span>🗑</span>
+            </button>
             <button onclick="openProductModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">+ เพิ่มสินค้า</button>
           </div>
         </div>
@@ -724,7 +783,7 @@
           <div>
             <label class="block text-xs font-medium mb-1">ไอคอน Emoji</label>
             <div class="flex items-center gap-2">
-              <input id="prod-icon" type="text" value="🍜" maxlength="4" class="w-14 h-10 text-center text-2xl rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none" />
+              <input id="prod-icon" type="text" value="🍜" maxlength="8" class="w-14 h-10 text-center text-2xl rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none" />
               <span class="text-[10px] text-zinc-500">พิมพ์ emoji</span>
             </div>
           </div>
@@ -760,7 +819,7 @@
       <div class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 mb-3">
         <div class="text-xs font-medium mb-2 text-emerald-600 dark:text-[#2dd47e]">+ เพิ่มหมวดใหม่</div>
         <div class="flex gap-1.5">
-          <input id="new-cat-emoji" value="🍜" maxlength="4" class="w-12 h-10 text-center text-xl rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none flex-shrink-0" />
+          <input id="new-cat-emoji" value="🍜" maxlength="8" class="w-12 h-10 text-center text-xl rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-emerald-500 focus:outline-none flex-shrink-0" />
           <input id="new-cat-name" placeholder="ชื่อหมวด" maxlength="50" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs focus:border-emerald-500 focus:outline-none" />
           <button onclick="addCategory()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold whitespace-nowrap flex-shrink-0">เพิ่ม</button>
         </div>
@@ -814,6 +873,21 @@
     </div>
   </div>
 
+  <!-- Trash Modal (NEW) -->
+  <div id="trash-modal" class="no-print hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">🗑 ถังขยะ</h3>
+        <button onclick="closeTrashModal()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 mb-3 flex items-start gap-2 text-[11px] text-amber-700 dark:text-amber-400">
+        <span class="shrink-0">💾</span>
+        <span>ข้อมูลเก็บบนเครื่องนี้เท่านั้น — กรุณาบันทึก JSON สำรองไว้ หรือใช้โหมด PRO เพื่อสำรองข้อมูลบนเซิร์ฟเวอร์</span>
+      </div>
+      <div id="trash-list" class="space-y-2 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settings-modal" class="no-print hidden fixed inset-0 z-[65] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl max-h-[85vh] flex flex-col">
@@ -822,23 +896,7 @@
         <button onclick="closeSettings()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
       </div>
       <div class="overflow-y-auto flex-1 p-4 space-y-4">
-        <!-- Profile info -->
         <div id="profile-content"></div>
-
-        <!-- Data actions -->
-        <div class="space-y-2">
-          <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">ข้อมูล</div>
-          <button onclick="exportAllData()" class="w-full p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 flex items-center justify-center gap-2">
-            <span>💾</span><span>สำรองข้อมูล (JSON)</span>
-          </button>
-          <label class="w-full p-3 rounded-xl bg-blue-500/10 border border-blue-500/40 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-500/20 flex items-center justify-center gap-2 cursor-pointer">
-            <span>📥</span><span>นำเข้าข้อมูล (JSON)</span>
-            <input type="file" accept=".json" onchange="importAllData(event)" class="hidden" />
-          </label>
-          <button onclick="handleLogout()" class="w-full p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/20 flex items-center justify-center gap-2">
-            <span>🚪</span><span>ออกจากระบบ</span>
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -887,11 +945,11 @@
     </div>
   </div>
 
-  <!-- Forgot Password Modal -->
+  <!-- Forgot Password Modal (enhanced — 2 paths) -->
   <div id="forgot-password-modal" class="no-print hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xl">
+    <div class="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xl" id="forgot-password-body">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold">ลืมรหัสผ่าน</h3>
+        <h3 class="text-base font-bold">🔑 กู้คืนรหัสผ่าน</h3>
         <button onclick="closeForgotPassword()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
       </div>
       <p class="text-xs text-zinc-500 mb-4">กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์รีเซ็ตรหัสผ่านไปให้</p>
@@ -899,6 +957,163 @@
         <input id="forgot-email" type="email" required autocomplete="email" placeholder="your@email.com" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">ส่งลิงก์รีเซ็ต</button>
       </form>
+      <div class="relative my-3 flex items-center">
+        <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+        <span class="px-2 text-[10px] text-zinc-400">หรือ</span>
+        <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+      </div>
+      <button onclick="closeForgotPassword();signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        <span>ใช้ Google Sign-In แทน</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Complete Registration Modal (Google) -->
+  <div id="complete-reg-modal" class="no-print hidden fixed inset-0 z-[76] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">✨</div>
+        <h3 class="text-base font-bold">เกือบเสร็จแล้ว!</h3>
+        <p class="text-xs text-zinc-500 mt-1">กรอกข้อมูลร้านค้าเพื่อเริ่มใช้งาน</p>
+      </div>
+      <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs mb-4 text-center">
+        <span class="font-mono" id="cr-email">user@gmail.com</span>
+      </div>
+      <form onsubmit="handleCompleteRegister(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">ชื่อร้านค้า <span class="text-rose-500">*</span></label>
+          <input id="cr-store-name" type="text" required maxlength="100" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">ชื่อ Facebook <span class="text-rose-500">*</span></label>
+          <input id="cr-facebook" type="text" required maxlength="100" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">เบอร์โทร <span class="text-rose-500">*</span></label>
+          <input id="cr-phone" type="tel" required maxlength="20" inputmode="tel" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">ชื่อเจ้าของ</label>
+          <input id="cr-owner" type="text" maxlength="60" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-medium mb-1">LINE ID</label>
+            <input id="cr-line" type="text" maxlength="50" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">WhatsApp</label>
+            <input id="cr-whatsapp" type="tel" maxlength="20" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20 cursor-pointer">
+          <input id="cr-terms" type="checkbox" required class="mt-0.5 w-4 h-4 accent-emerald-500 rounded flex-shrink-0" />
+          <span class="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            ยอมรับ <button type="button" onclick="showTermsModal()" class="text-emerald-600 dark:text-emerald-400 underline font-medium">เงื่อนไข & นโยบายความเป็นส่วนตัว</button>
+          </span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">เสร็จสิ้น → เริ่มใช้งาน</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Terms & Privacy Modal (NEW) -->
+  <div id="terms-modal" class="no-print hidden fixed inset-0 z-[77] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 sm:rounded-2xl rounded-t-2xl shadow-xl flex flex-col max-h-[90vh]">
+      <div class="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold">📜 เงื่อนไข & นโยบายความเป็นส่วนตัว</h3>
+        <button onclick="closeTermsModal()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <div class="overflow-y-auto flex-1 p-4 text-xs space-y-4 leading-relaxed">
+        <div>
+          <h4 class="font-bold text-sm mb-2">เงื่อนไขการใช้บริการ</h4>
+          <ul class="space-y-1.5 text-zinc-600 dark:text-zinc-400 list-disc pl-5">
+            <li>ใช้เพื่อธุรกิจของท่านเท่านั้น — 1 บัญชี = 1 ร้านค้า</li>
+            <li>โหมด FREE: ข้อมูลเก็บบนเครื่องนี้เท่านั้น — ล้าง browser = ข้อมูลหาย</li>
+            <li>โหมด TRIAL: ทดลองใช้ฟรี 7 วัน (ฟีเจอร์ PRO แต่ข้อมูลยังเก็บในเครื่อง)</li>
+            <li>โหมด PRO: 299฿/เดือน (ซิงค์คลาวด์ + สำรองข้อมูล)</li>
+            <li>ห้ามใช้ระบบเพื่อการผิดกฎหมายหรือฉ้อโกง</li>
+            <li>ผู้ให้บริการสงวนสิทธิ์ระงับบัญชีที่ละเมิดเงื่อนไข</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm mb-2">นโยบายความเป็นส่วนตัว</h4>
+          <div class="space-y-2 text-zinc-600 dark:text-zinc-400">
+            <div><strong class="text-zinc-900 dark:text-zinc-100">📋 ข้อมูลที่เก็บ:</strong> อีเมล, ชื่อ, เบอร์โทร, Facebook (ลงทะเบียน), ข้อมูลสินค้า/การขาย, device fingerprint (anti-fraud)</div>
+            <div><strong class="text-zinc-900 dark:text-zinc-100">💾 การเก็บข้อมูล:</strong> FREE = local only / PRO = Supabase cloud</div>
+            <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+              <strong class="text-emerald-600 dark:text-emerald-400">✅ เราไม่ใช้ข้อมูลของท่าน:</strong>
+              <ul class="mt-1 space-y-0.5 list-disc pl-5">
+                <li>ไม่ใช้เพื่อการโฆษณา</li>
+                <li>ไม่ขาย/ไม่เปิดเผยต่อบุคคลภายนอก</li>
+                <li>ไม่วิเคราะห์เพื่อการตลาด</li>
+                <li>ใช้เพื่อการทำงานของระบบเท่านั้น</li>
+              </ul>
+            </div>
+            <div><strong class="text-zinc-900 dark:text-zinc-100">👤 สิทธิของท่าน:</strong> ขอสำเนาข้อมูล (Export JSON), ลบบัญชี (ติดต่อ admin)</div>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-zinc-200 dark:border-zinc-800 flex gap-2 shrink-0">
+        <button onclick="closeTermsModal()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-medium">ปิด</button>
+        <button onclick="acceptTerms()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">✓ ยอมรับ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cash Calculator Modal (NEW — compact) -->
+  <div id="cash-calculator-modal" class="no-print hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col" style="max-height:75vh">
+      <div class="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base">💵</span>
+          <h3 class="text-sm font-bold">เงินทอน</h3>
+        </div>
+        <button onclick="closeCashCalculator()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs">✕</button>
+      </div>
+      <div class="px-4 py-3 flex items-center gap-2 shrink-0">
+        <div class="flex-1">
+          <div class="text-[9px] text-zinc-500 uppercase tracking-wider">ยอด</div>
+          <div class="font-terminal text-lg font-bold text-emerald-600 dark:text-[#2dd47e]" id="cash-total">0฿</div>
+        </div>
+        <div class="flex-1 text-right">
+          <div class="text-[9px] text-zinc-500 uppercase tracking-wider">ให้</div>
+          <div class="font-terminal text-lg font-bold" id="cash-input-display">—</div>
+        </div>
+      </div>
+      <div id="cash-change" class="hidden mx-4 mb-2 px-3 py-2 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-between shrink-0">
+        <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">เงินทอน</span>
+        <span class="font-terminal text-xl font-bold text-blue-600 dark:text-blue-400 amount">0฿</span>
+      </div>
+      <div id="cash-shortage" class="hidden mx-4 mb-2 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-between shrink-0">
+        <span class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">ขาดอีก</span>
+        <span class="font-terminal text-xl font-bold text-rose-600 dark:text-rose-400 amount">0฿</span>
+      </div>
+      <div class="px-4 mb-2 grid grid-cols-4 gap-1.5 shrink-0">
+        <button onclick="cashPadExact()" class="py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold cash-pad-btn">พอดี</button>
+        <button onclick="cashPadQuick(500)" class="py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-semibold cash-pad-btn">500</button>
+        <button onclick="cashPadQuick(1000)" class="py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-semibold cash-pad-btn">1000</button>
+        <button onclick="cashPadQuick(2000)" class="py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-[11px] font-semibold cash-pad-btn">2000</button>
+      </div>
+      <div class="px-4 pb-2 grid grid-cols-4 gap-1.5 flex-1">
+        <button onclick="cashPadPress('1')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">1</button>
+        <button onclick="cashPadPress('2')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">2</button>
+        <button onclick="cashPadPress('3')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">3</button>
+        <button onclick="cashPadBackspace()" onmousedown="cashPadBackspaceStart()" onmouseup="cashPadBackspaceEnd()" ontouchstart="cashPadBackspaceStart()" ontouchend="cashPadBackspaceEnd()" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">⌫</button>
+        <button onclick="cashPadPress('4')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">4</button>
+        <button onclick="cashPadPress('5')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">5</button>
+        <button onclick="cashPadPress('6')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">6</button>
+        <button onclick="cashPadPress('00')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">00</button>
+        <button onclick="cashPadPress('7')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">7</button>
+        <button onclick="cashPadPress('8')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">8</button>
+        <button onclick="cashPadPress('9')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">9</button>
+        <button onclick="cashPadPress('0')" class="py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-base font-bold cash-pad-btn">0</button>
+      </div>
+      <div class="px-4 py-2.5 border-t border-zinc-200 dark:border-zinc-800 flex gap-2 shrink-0" style="padding-bottom: calc(0.625rem + env(safe-area-inset-bottom))">
+        <button onclick="closeCashCalculator()" class="flex-1 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-medium">ยกเลิก</button>
+        <button onclick="cashCheckout()" id="cash-submit-btn" class="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50">✓ ชำระเงิน</button>
+      </div>
     </div>
   </div>
 
@@ -950,6 +1165,24 @@
     </div>
   </div>
 
+  <!-- Migration Overlay (NEW — subtle) -->
+  <div id="migration-overlay" class="no-print hidden-mig hidden fixed inset-0 z-[95] bg-gradient-to-br from-emerald-600/95 via-emerald-500/95 to-teal-600/95 backdrop-blur-md flex items-center justify-center p-6">
+    <div class="text-white max-w-sm w-full text-center">
+      <div class="text-6xl mb-4 migrate-cloud">☁️</div>
+      <h2 class="text-xl font-bold mb-1">กำลังซิงค์ขึ้นคลาวด์</h2>
+      <p class="text-xs opacity-80 mb-5">Syncing your data to cloud</p>
+      <div id="migration-steps" class="space-y-2 mb-4 text-left text-xs"></div>
+      <div class="h-1.5 bg-white/20 rounded-full overflow-hidden mb-2">
+        <div id="migration-progress" class="h-full bg-white rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div id="migration-pct" class="text-[11px] font-mono opacity-80">0%</div>
+      <div id="migration-error" class="hidden mt-4">
+        <p id="migration-error-msg" class="text-sm mb-3"></p>
+        <button onclick="retryMigration()" class="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 text-sm font-semibold">↻ ลองอีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ══════════ SCRIPTS ══════════ -->
   <script>
     // ═══════════════════════════════════════════════════════════════════════
@@ -967,27 +1200,35 @@
       },
       workerUrl: "https://bangcairot-pos.bangcairot.workers.dev",
       apiTimeout: 15000,
-      maxRetries: 3,
       version: "3.0"
     };
 
-    const STATE_VERSION = 13;
+    const STATE_VERSION = 14;
     const STORAGE_KEY = "bct_state_v3";
     const AUTH_REMEMBER_KEY = "bct_auth_remember_v3";
     const QUEUE_KEY = "bct_sync_queue_v3";
     const CLEANUP_KEY = "bct_v3_cleaned";
     const FREE_WARN_DISMISS_KEY = "bct_free_warn_dismissed";
     const WELCOME_SHOWN_KEY = "bct_welcome_shown";
+    const HAD_SESSION_KEY = "bct_had_session";
+    const TERMS_VERSION = "v1";
 
     const PAYMENTS = ['เงินสด', 'โอนเงิน', 'QR Pay', 'ยังไม่จ่าย'];
     const CURRENCIES = { THB: { symbol: '฿' }, EGP: { symbol: 'E£' }, IDR: { symbol: 'Rp' }, MYR: { symbol: 'RM' } };
     const DEFAULT_COUNTRIES = ['ไทย', 'มาเลย์', 'อินโด', 'อาหรับ', 'อื่นๆ'];
+    const SEED_CATEGORIES = [
+      { name: 'อาหาร', emoji: '🍜', sortOrder: 1 },
+      { name: 'เครื่องดื่ม', emoji: '☕', sortOrder: 2 },
+      { name: 'เค้ก', emoji: '🍰', sortOrder: 3 },
+      { name: 'ข้าวแกง', emoji: '🍛', sortOrder: 4 },
+      { name: 'ของหวาน', emoji: '🍮', sortOrder: 5 },
+    ];
     const PRO_FEATURES = ['scanner', 'qr', 'analytics', 'image', 'categories', 'csv', 'variants', 'costProfit', 'imageFocus', 'hotProducts', 'thankYou', 'counterMode', 'hideStockAlert', 'cashCalc', 'columns4to6', 'appBack', 'scanCounter', 'lowStockKPI', 'pinProducts', 'floatingCashCalc', 'multiCountry'];
     const COLOR_PALETTE = ['#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6', '#a855f7', '#3b82f6', '#6366f1', '#d946ef', '#eab308', '#22c55e'];
     const CHART_COLORS = ['#10b981', '#60a5fa', '#f472b6', '#a78bfa', '#94a3b8', '#fbbf24', '#34d399', '#f87171', '#818cf8', '#22d3ee'];
 
     // ═══════════════════════════════════════════════════════════════════════
-    // ERROR MESSAGES (mixed: technical EN → user TH)
+    // ERROR MESSAGES
     // ═══════════════════════════════════════════════════════════════════════
     const ERROR_MAP = {
       'Missing auth token': 'กรุณาเข้าสู่ระบบอีกครั้ง',
@@ -1009,6 +1250,8 @@
       'Request timeout': 'หมดเวลารอ กรุณาลองใหม่',
       'Failed to fetch': 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
       'NetworkError': 'การเชื่อมต่อขัดข้อง',
+      'pro_required': 'ต้องใช้โหมด PRO สำหรับการซิงค์',
+      'Account not active': 'บัญชียังไม่เปิดใช้งาน',
     };
 
     function userMsg(err) {
@@ -1037,17 +1280,22 @@
     let org = null;
     let isFlushing = false;
     let undoToastTimer = null;
+    let backspaceTimer = null;
     let lastCheckout = null;
     let html5QrCode = null;
     let scannerActive = false;
     let scannerMode = 'sell';
+    let deferredPrompt = null;
+    let lastLoadTime = 0;
+    let focusTimer = null;
+    let migrationState = null;
 
     function defaultState() {
       return {
         version: STATE_VERSION,
         tier: 'FREE',
         plan: 'FREE',
-        status: null,
+        status: 'ACTIVE',
         language: 'th',
         theme: null,
         themeAuto: true,
@@ -1067,6 +1315,7 @@
         selectedInventoryCategory: 'all',
         cashCalcVisible: false,
         cashGiven: 0,
+        cashInput: '',
         qrSelectedIds: [],
         qrQty: {},
         qrSize: 'M',
@@ -1084,7 +1333,7 @@
           sound: true,
           vibrate: true,
           showFloatingConfirm: true,
-          floatingCashCalc: false,
+          floatingCashCalc: true,
           imageFocusMode: false,
           showProductName: true,
           checkoutEffect: true,
@@ -1098,6 +1347,8 @@
           showInstallPrompt: true,
         },
         installPrompt: { lastShown: 0, dismissed: false, installed: false },
+        termsAcceptedAt: 0,
+        termsVersion: null,
         lastBackupAt: 0,
         firstUse: true,
       };
@@ -1114,6 +1365,7 @@
       if (!s.version) s.version = 1;
       s.tier = s.tier || 'FREE';
       s.plan = s.plan || 'FREE';
+      s.status = s.status || 'ACTIVE';
       s.products = s.products || [];
       s.sales = s.sales || [];
       s.categories = s.categories || [];
@@ -1133,7 +1385,8 @@
       if (!s.selectedInventoryCategory) s.selectedInventoryCategory = 'all';
       if (!s.currency) s.currency = 'THB';
       if (!s.language) s.language = 'th';
-      // Cleanup old mock keys (once)
+      if (s.cashInput === undefined) s.cashInput = '';
+      // Cleanup old keys (once)
       if (!localStorage.getItem(CLEANUP_KEY)) {
         ['bangcairot_full_pos_v2', 'bct_mock_users', 'bct_mock_session', 'bct_auth_remember'].forEach(k => localStorage.removeItem(k));
         localStorage.setItem(CLEANUP_KEY, '1');
@@ -1150,7 +1403,9 @@
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+        console.warn('[saveState] Storage quota exceeded?', e.message);
+      }
     }
 
     function loadQueue() {
@@ -1162,26 +1417,61 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    // API HELPER
+    // API HELPER (with 401 retry + 402 handler + logging)
     // ═══════════════════════════════════════════════════════════════════════
     async function apiCall(path, opts = {}) {
       if (!firebaseAuth?.currentUser) throw new Error('Not authenticated');
-      const token = await firebaseAuth.currentUser.getIdToken();
+      let token;
+      try { token = await firebaseAuth.currentUser.getIdToken(); }
+      catch (e) { throw new Error('Token refresh failed'); }
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), CONFIG.apiTimeout);
+
       try {
-        const res = await fetch(CONFIG.workerUrl + path, {
+        let res = await fetch(CONFIG.workerUrl + path, {
           method: opts.method || 'GET',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, ...(opts.headers || {}) },
           body: opts.body ? JSON.stringify(opts.body) : undefined,
           signal: controller.signal,
         });
         clearTimeout(timeoutId);
+
+        // 401 → retry once with forced refresh
+        if (res.status === 401) {
+          try {
+            const newToken = await firebaseAuth.currentUser.getIdToken(true);
+            res = await fetch(CONFIG.workerUrl + path, {
+              method: opts.method || 'GET',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + newToken, ...(opts.headers || {}) },
+              body: opts.body ? JSON.stringify(opts.body) : undefined,
+            });
+          } catch {}
+        }
+
+        // 402 → PRO required (plan downgraded mid-session)
+        if (res.status === 402) {
+          try {
+            const me = await apiCall('/api/me');
+            if (me?.org) {
+              state.plan = me.org.plan || 'FREE';
+              state.status = me.org.status || 'ACTIVE';
+              saveState();
+              updateTierDisplay();
+              showToast('โหมด PRO หมดอายุ — หยุดซิงค์ชั่วคราว', 'warning', 4000);
+            }
+          } catch {}
+          const e402 = new Error('PRO required');
+          e402.status = 402;
+          throw e402;
+        }
+
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           const err = new Error(data.message || data.error || `HTTP ${res.status}`);
           err.status = res.status;
           err.data = data;
+          console.warn('[apiCall]', path, res.status, err.message);
           throw err;
         }
         return data;
@@ -1192,6 +1482,7 @@
           err.status = 0;
           throw err;
         }
+        if (!e.status) console.warn('[apiCall] network error:', path, e.message);
         throw e;
       }
     }
@@ -1310,7 +1601,7 @@
     // ═══════════════════════════════════════════════════════════════════════
     function isPro() { return state.plan === 'PRO' && state.status === 'ACTIVE'; }
     function isTrial() { return state.plan === 'TRIAL' && state.status === 'ACTIVE'; }
-    function isFree() { return state.plan === 'FREE' || state.plan === 'TRIAL_REQUESTED'; }
+    function isFree() { return state.plan === 'FREE' || state.status === 'TRIAL_REQUESTED'; }
     function hasProFeatures() { return isPro() || isTrial(); }
     function canUse(feature) { if (!PRO_FEATURES.includes(feature)) return true; return hasProFeatures(); }
     function shouldUseWorker() { return isPro(); }
@@ -1327,15 +1618,15 @@
         csv: 'การส่งออก CSV ต้องใช้ Pro',
         categories: 'การจัดการหมวดหมู่ต้องใช้ Pro',
         multiCountry: 'การเลือกประเทศลูกค้านอกจาก "ไทย" ต้องใช้ Pro',
+        pinProducts: 'การปักหมุดสินค้าต้องใช้ Pro',
         free_warning: 'อัปเกรดเพื่อซิงค์คลาวด์และปลดล็อคทุกฟีเจอร์',
         welcome: 'อัปเกรดเพื่อปลดล็อคทุกฟีเจอร์',
       };
       const el = document.getElementById('upgrade-reason');
       if (el) el.textContent = reasons[reason] || 'ฟีเจอร์นี้ต้องใช้ Pro';
-      // Check if trial already requested
       const tb = document.getElementById('trial-btn');
       if (tb) {
-        if (state.plan === 'TRIAL_REQUESTED') {
+        if (state.status === 'TRIAL_REQUESTED') {
           tb.textContent = 'รอการอนุมัติ';
           tb.disabled = true;
           tb.className = 'flex-1 py-2.5 rounded-xl bg-zinc-500 text-white text-xs font-semibold cursor-not-allowed';
@@ -1350,16 +1641,37 @@
     function closeUpgradeModal() { document.getElementById('upgrade-modal').classList.add('hidden'); }
 
     async function requestTrial() {
-      if (!session) { showToast('กรุณาเข้าสู่ระบบก่อน', 'warning'); return; }
-      if (state.plan === 'TRIAL_REQUESTED') { showToast('คำขออยู่ระหว่างการพิจารณา', 'warning'); return; }
+      if (!session) {
+        showToast('กรุณาเข้าสู่ระบบก่อนทดลองใช้', 'warning');
+        // Add sign-in button after toast
+        setTimeout(() => {
+          if (confirm('ต้องการเข้าสู่ระบบตอนนี้?')) {
+            closeUpgradeModal();
+            switchMainView('auth');
+            toggleAuthTab('login');
+          }
+        }, 800);
+        return;
+      }
+      if (state.status === 'TRIAL_REQUESTED') { showToast('คำขออยู่ระหว่างการพิจารณา', 'warning'); return; }
       if (hasProFeatures()) { showToast('คุณใช้งาน Pro/Trial อยู่แล้ว', 'success'); return; }
       try {
-        await apiCall('/api/org/request-trial', { method: 'POST', body: {} });
-        state.plan = 'TRIAL_REQUESTED';
-        saveState();
-        updateTierDisplay();
-        closeUpgradeModal();
-        showToast('ส่งคำขอทดลองใช้แล้ว — รอการอนุมัติจากผู้ดูแลระบบ', 'warning');
+        const res = await apiCall('/api/org/request-trial', { method: 'POST', body: {} });
+        if (res.status === 'TRIAL' && res.auto_approved) {
+          // Auto-approved
+          state.plan = 'TRIAL';
+          state.status = 'ACTIVE';
+          saveState();
+          updateTierDisplay();
+          closeUpgradeModal();
+          showToast(`🎉 ได้รับการอนุมัติทันที! ใช้งาน PRO ฟรี ${res.days} วัน`, 'success', 4000);
+        } else {
+          state.status = 'TRIAL_REQUESTED';
+          saveState();
+          updateTierDisplay();
+          closeUpgradeModal();
+          showToast('ส่งคำขอทดลองใช้แล้ว — รอการอนุมัติจากผู้ดูแลระบบ', 'warning');
+        }
       } catch (e) {
         showToast('ส่งคำขอไม่สำเร็จ: ' + userMsg(e.message), 'error');
       }
@@ -1368,15 +1680,16 @@
     function updateTierDisplay() {
       const badge = document.getElementById('tier-badge');
       if (badge) {
-        const labels = { FREE: 'FREE', PRO: 'PRO', TRIAL: 'TRIAL', TRIAL_REQUESTED: 'TRIAL ⏳' };
+        const labels = { FREE: 'FREE', PRO: 'PRO 🔄', TRIAL: 'TRIAL', TRIAL_REQUESTED: 'TRIAL ⏳' };
         const cls = {
           FREE: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/30',
           PRO: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
           TRIAL: 'bg-purple-500/10 text-purple-500 border-purple-500/30',
           TRIAL_REQUESTED: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
         };
-        badge.textContent = labels[state.plan] || 'FREE';
-        badge.className = `hidden sm:inline-block text-[10px] font-terminal font-bold px-1.5 py-0.5 rounded border whitespace-nowrap ${cls[state.plan] || cls.FREE}`;
+        const key = state.status === 'TRIAL_REQUESTED' ? 'TRIAL_REQUESTED' : state.plan;
+        badge.textContent = labels[key] || 'FREE';
+        badge.className = `hidden sm:inline-block text-[10px] font-terminal font-bold px-1.5 py-0.5 rounded border whitespace-nowrap ${cls[key] || cls.FREE}`;
       }
       ['qa-qr-lock', 'qa-an-lock'].forEach(id => {
         const e = document.getElementById(id);
@@ -1388,13 +1701,19 @@
         if (!hasProFeatures() && !nav.dataset.locked) { nav.dataset.locked = '1'; nav.classList.add('locked-feature'); }
         else if (hasProFeatures() && nav.dataset.locked) { delete nav.dataset.locked; nav.classList.remove('locked-feature'); }
       });
-      // POS tier label
       const tl = document.getElementById('pos-tier-label');
-      if (tl) {
-        tl.textContent = `${state.plan || 'FREE'} TENANT`;
-      }
-      // Free warning banner
+      if (tl) tl.textContent = `${state.plan || 'FREE'} TENANT`;
       updateFreeBanner();
+      updateHeaderButtons();
+    }
+
+    function updateHeaderButtons() {
+      const signinBtn = document.getElementById('btn-signin');
+      const posLogoutBtn = document.getElementById('btn-pos-logout');
+      if (signinBtn) signinBtn.classList.toggle('hidden', !!session);
+      if (posLogoutBtn) posLogoutBtn.classList.toggle('hidden', !session);
+      const saBtn = document.getElementById('btn-superadmin');
+      if (saBtn) saBtn.classList.toggle('hidden', !isAdmin);
     }
 
     function updateFreeBanner() {
@@ -1446,10 +1765,11 @@
       btn.disabled = true;
       showLoading('กำลังเข้าสู่ระบบ...');
       try {
+        await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         await firebaseAuth.signInWithEmailAndPassword(email, pass);
         if (remember) localStorage.setItem(AUTH_REMEMBER_KEY, JSON.stringify({ email }));
         else localStorage.removeItem(AUTH_REMEMBER_KEY);
-        // onAuthStateChanged will handle routing
+        localStorage.setItem(HAD_SESSION_KEY, '1');
       } catch (err) {
         hideLoading();
         btn.disabled = false;
@@ -1462,14 +1782,122 @@
       }
     }
 
+    async function signInWithGoogle() {
+      if (!firebaseAuth) return showToast('Firebase ไม่พร้อมใช้งาน', 'error');
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      showLoading('กำลังเชื่อมต่อ Google...');
+      try {
+        await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        const result = await firebaseAuth.signInWithPopup(provider);
+        const user = result.user;
+        localStorage.setItem(HAD_SESSION_KEY, '1');
+        const me = await apiCall('/api/me');
+        hideLoading();
+        if (me.org) {
+          await handleSignedIn();
+        } else {
+          // Complete registration
+          document.getElementById('cr-email').textContent = user.email;
+          document.getElementById('cr-owner').value = user.displayName || '';
+          document.getElementById('complete-reg-modal').classList.remove('hidden');
+        }
+      } catch (err) {
+        hideLoading();
+        if (err.code === 'auth/popup-blocked') {
+          showToast('Popup ถูกบล็อก — ใช้ login ด้วยอีเมล', 'warning');
+        } else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+          // User cancelled
+        } else if (err.code === 'auth/network-request-failed') {
+          showToast('เชื่อมต่ออินเทอร์เน็ตไม่ได้', 'error');
+        } else {
+          showToast(userMsg(err.message), 'error');
+        }
+      }
+    }
+
+    async function signUpWithGoogle() {
+      if (!firebaseAuth) return showToast('Firebase ไม่พร้อมใช้งาน', 'error');
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope('email');
+      provider.addScope('profile');
+      showLoading('กำลังเชื่อมต่อ Google...');
+      try {
+        await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        const result = await firebaseAuth.signInWithPopup(provider);
+        const user = result.user;
+        localStorage.setItem(HAD_SESSION_KEY, '1');
+        const me = await apiCall('/api/me');
+        hideLoading();
+        if (me.org) {
+          await handleSignedIn();
+        } else {
+          document.getElementById('cr-email').textContent = user.email;
+          document.getElementById('cr-owner').value = user.displayName || '';
+          document.getElementById('complete-reg-modal').classList.remove('hidden');
+        }
+      } catch (err) {
+        hideLoading();
+        if (err.code === 'auth/popup-blocked') showToast('Popup ถูกบล็อก — ใช้สมัครด้วยอีเมล', 'warning');
+        else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {}
+        else showToast(userMsg(err.message), 'error');
+      }
+    }
+
+    async function handleCompleteRegister(e) {
+      e.preventDefault();
+      const storeName = document.getElementById('cr-store-name').value.trim();
+      const facebookName = document.getElementById('cr-facebook').value.trim();
+      const phone = document.getElementById('cr-phone').value.trim();
+      const ownerName = document.getElementById('cr-owner').value.trim();
+      const lineId = document.getElementById('cr-line').value.trim();
+      const whatsapp = document.getElementById('cr-whatsapp').value.trim();
+      const terms = document.getElementById('cr-terms').checked;
+      
+      if (!terms) return showToast('กรุณายอมรับเงื่อนไขก่อน', 'warning');
+      if (!storeName || !facebookName || !phone) return showToast('กรุณากรอกข้อมูลที่จำเป็น', 'warning');
+      
+      showLoading('กำลังสร้างร้านค้า...');
+      try {
+        const hasLocal = state.products?.length > 0 || state.sales?.length > 0;
+        const res = await apiCall('/api/register', {
+          method: 'POST',
+          body: {
+            store_name: storeName,
+            owner_name: ownerName,
+            phone: phone,
+            facebook_name: facebookName,
+            line_id: lineId || null,
+            whatsapp: whatsapp || null,
+            with_seeds: false,
+          },
+        });
+        org = res.org;
+        currentOrgId = org.id;
+        state.plan = org.plan || 'FREE';
+        state.status = org.status || 'ACTIVE';
+        state.tier = state.plan;
+        state.termsAcceptedAt = Date.now();
+        state.termsVersion = TERMS_VERSION;
+        state.firstUse = false;
+        saveState();
+        hideLoading();
+        document.getElementById('complete-reg-modal').classList.add('hidden');
+        showToast('🎉 สมัครสมาชิกสำเร็จ!');
+        switchMainView('pos');
+        updateTierDisplay();
+      } catch (err) {
+        hideLoading();
+        showToast('สมัครไม่สำเร็จ: ' + userMsg(err.message), 'error');
+      }
+    }
+
     async function handleRegister(e) {
       e.preventDefault();
-      // Validate all fields
       const fields = ['email', 'password', 'password-confirm', 'store-name', 'owner', 'phone', 'facebook'];
       let hasError = false;
-      fields.forEach(f => {
-        if (!validateRegField(f, true)) hasError = true;
-      });
+      fields.forEach(f => { if (!validateRegField(f, true)) hasError = true; });
       const terms = document.getElementById('reg-terms').checked;
       if (!terms) { showToast('กรุณายอมรับเงื่อนไขการใช้บริการ', 'warning'); return; }
       if (hasError) { showToast('กรุณาแก้ไขข้อมูลที่ไม่ถูกต้อง', 'error'); return; }
@@ -1490,14 +1918,14 @@
       showLoading('กำลังสร้างบัญชี...');
 
       try {
-        // Step 1: Firebase signup
+        await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         const cred = await firebaseAuth.createUserWithEmailAndPassword(email, pass);
         if (ownerName) await cred.user.updateProfile({ displayName: ownerName }).catch(() => {});
-
+        localStorage.setItem(HAD_SESSION_KEY, '1');
         showLoading('กำลังสร้างร้านค้า...');
 
-        // Step 2: Worker register
         try {
+          const hasLocal = state.products?.length > 0 || state.sales?.length > 0;
           const res = await apiCall('/api/register', {
             method: 'POST',
             body: {
@@ -1508,32 +1936,24 @@
               line_id: lineId || null,
               whatsapp: whatsapp || null,
               email: email,
+              with_seeds: false,
             },
           });
-          // Success - Worker created org + seeds
-          // Load data from Worker (fresh org with seeds)
           org = res.org;
           currentOrgId = org.id;
           state.plan = org.plan || 'FREE';
           state.status = org.status || 'ACTIVE';
           state.tier = state.plan;
-          // Seed local state with Worker's categories/countries/products (for FREE local use)
-          await loadFromWorker();
+          state.termsAcceptedAt = Date.now();
+          state.termsVersion = TERMS_VERSION;
           saveState();
           hideLoading();
           showToast('🎉 สมัครสมาชิกสำเร็จ!');
-          // First-time welcome
-          if (!localStorage.getItem(WELCOME_SHOWN_KEY)) {
-            localStorage.setItem(WELCOME_SHOWN_KEY, '1');
-            showWelcome();
-          }
           switchMainView('pos');
           updateTierDisplay();
         } catch (regErr) {
-          // Register failed - but user is signed in
           hideLoading();
           if (regErr.message?.includes('already exists')) {
-            // Try /api/me to recover
             try {
               const me = await apiCall('/api/me');
               if (me.org) {
@@ -1548,6 +1968,9 @@
               }
             } catch {}
           }
+          // Rollback: delete Firebase user so they can retry
+          try { await firebaseAuth.currentUser?.delete(); } catch {}
+          localStorage.removeItem(HAD_SESSION_KEY);
           showToast('สมัครไม่สำเร็จ: ' + userMsg(regErr.message), 'error');
           btn.disabled = false;
           btnText.textContent = 'สมัครสมาชิก';
@@ -1567,131 +1990,133 @@
 
     async function handleSignedIn() {
       try {
-        const me = await apiCall('/api/me');
+        let me;
+        try {
+          me = await apiCall('/api/me');
+        } catch (e) {
+          if (e.status === 0 || !navigator.onLine) {
+            // Network error — retry once
+            await new Promise(r => setTimeout(r, 1500));
+            me = await apiCall('/api/me');
+          } else {
+            throw e;
+          }
+        }
         session = { uid: me.uid, email: me.email, name: me.name };
         isAdmin = me.is_admin === true;
+        document.getElementById('btn-superadmin').classList.toggle('hidden', !isAdmin);
 
-        // Admin check
-        if (isAdmin) {
-          document.getElementById('btn-superadmin').classList.remove('hidden');
-        }
-
-        // No org → show register
         if (!me.org) {
-          if (isAdmin) {
-            // Admin with no org → just show register (they can also use superadmin)
-            switchMainView('auth');
-            toggleAuthTab('register');
-            hideLoading();
-            return;
-          }
           switchMainView('auth');
           toggleAuthTab('register');
           hideLoading();
+          hideBootScreen();
           return;
         }
 
-        // Has org
         org = me.org;
         currentOrgId = org.id;
         state.plan = org.plan || 'FREE';
         state.status = org.status || 'ACTIVE';
         state.tier = state.plan;
 
-        // Status gate
         if (state.status === 'PENDING') {
           document.getElementById('pending-store-name').textContent = org.store_name || '';
           switchMainView('pending');
           hideLoading();
+          hideBootScreen();
           return;
         }
         if (state.status === 'SUSPENDED') {
           switchMainView('suspended');
           hideLoading();
+          hideBootScreen();
           return;
         }
         if (state.status === 'REJECTED') {
           switchMainView('rejected');
           hideLoading();
+          hideBootScreen();
           return;
         }
 
-        // ACTIVE → load data
+        // ACTIVE
         if (shouldUseWorker()) {
-          await loadFromWorker();
+          // PRO → check migration needed
+          if (hasLocalData()) {
+            await migrateToCloudWithAnimation();
+          } else {
+            await loadFromWorker();
+          }
         } else {
-          // FREE or TRIAL → use local
-          // But check: was previously PRO (downgraded)? → copy cloud to local
-          // We handle that in a helper if needed
+          // FREE / TRIAL → local stays
           ensureLocalSeeded();
+          updateHeaderButtons();
         }
 
         saveState();
         hideLoading();
         switchMainView('pos');
         updateTierDisplay();
+        hideBootScreen();
       } catch (e) {
         hideLoading();
+        hideBootScreen();
         console.error('[handleSignedIn]', e);
-        showToast('ตรวจสอบบัญชีไม่สำเร็จ: ' + userMsg(e.message), 'error');
-        try { await firebaseAuth.signOut(); } catch {}
-      }
-    }
-
-    function ensureLocalSeeded() {
-      // If local state has no products/categories (fresh FREE user), and org has some data from Worker
-      // We DON'T auto-fetch from Worker for FREE (that's the point - FREE is local 100%)
-      // But if Worker already seeded (from register), we might want to seed local too
-      // Since loadFromWorker was called at register, local has the seeds
-      // If empty (e.g., cleared localStorage), add defaults
-      if (!state.products || !state.products.length) {
-        if (!state.categories || !state.categories.length) {
-          state.categories = [
-            { id: uuid(), name: 'อาหาร', emoji: '🍜', sortOrder: 1 },
-            { id: uuid(), name: 'เครื่องดื่ม', emoji: '☕', sortOrder: 2 },
-            { id: uuid(), name: 'เค้ก', emoji: '🍰', sortOrder: 3 },
-            { id: uuid(), name: 'ข้าวแกง', emoji: '🍛', sortOrder: 4 },
-            { id: uuid(), name: 'ของหวาน', emoji: '🍮', sortOrder: 5 },
-          ];
+        // Don't auto-logout on network error
+        if (e.status === 0 || !navigator.onLine) {
+          showToast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ใช้โหมดออฟไลน์', 'warning', 4000);
+          switchMainView('pos');
+        } else {
+          showToast('ตรวจสอบบัญชีไม่สำเร็จ: ' + userMsg(e.message), 'error');
+          switchMainView('pos');
         }
       }
     }
 
+    function hasLocalData() {
+      return (state.products?.length > 0) || (state.sales?.length > 0);
+    }
+
+    function ensureLocalSeeded() {
+      if (!state.categories || !state.categories.length) {
+        state.categories = SEED_CATEGORIES.map(c => ({
+          id: 'cat_' + uuid(),
+          name: c.name,
+          emoji: c.emoji,
+          sortOrder: c.sortOrder,
+        }));
+      }
+      if (!state.countries || !state.countries.length) {
+        state.countries = [...DEFAULT_COUNTRIES];
+      }
+      saveState();
+    }
+
     async function handleLogout() {
-      showConfirm('ออกจากระบบ?', 'คุณจะต้องเข้าสู่ระบบอีกครั้ง', async () => {
-        try {
-          await firebaseAuth.signOut();
-        } catch (e) {}
+      showConfirm('ออกจากระบบ?', 'คุณจะต้องเข้าสู่ระบบอีกครั้ง (ข้อมูลยังอยู่ในเครื่อง)', async () => {
+        try { await firebaseAuth.signOut(); } catch (e) {}
+        localStorage.removeItem(HAD_SESSION_KEY);
         session = null;
         isAdmin = false;
         org = null;
         currentOrgId = null;
-        document.getElementById('btn-superadmin').classList.add('hidden');
-        switchMainView('auth');
-        toggleAuthTab('login');
+        updateHeaderButtons();
+        switchMainView('pos');
         showToast('ออกจากระบบแล้ว');
       });
     }
 
-    function resetAuthForm() {
-      document.getElementById('form-login').reset();
-      document.getElementById('form-register').reset();
-      toggleAuthTab('login');
-      hideLoading();
-    }
-
     // ═══════════════════════════════════════════════════════════════════════
-    // REGISTRATION VALIDATION (SECURITY-FOCUSED)
+    // REGISTRATION VALIDATION
     // ═══════════════════════════════════════════════════════════════════════
     function validateEmail(email) {
       if (!email) return { ok: false, msg: 'กรุณากรอกอีเมล' };
       if (email.length > 100) return { ok: false, msg: 'อีเมลยาวเกินไป' };
-      // RFC 5322 basic pattern
       const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       if (!re.test(email)) return { ok: false, msg: 'รูปแบบอีเมลไม่ถูกต้อง' };
       return { ok: true };
     }
-
     function validatePassword(pwd) {
       if (!pwd) return { ok: false, msg: 'กรุณากรอกรหัสผ่าน' };
       if (pwd.length < 8) return { ok: false, msg: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร' };
@@ -1700,37 +2125,30 @@
       if (!/[0-9]/.test(pwd)) return { ok: false, msg: 'ต้องมีตัวเลขอย่างน้อย 1 ตัว' };
       return { ok: true };
     }
-
     function validatePasswordConfirm(pwd, confirm) {
       if (!confirm) return { ok: false, msg: 'กรุณายืนยันรหัสผ่าน' };
       if (pwd !== confirm) return { ok: false, msg: 'รหัสผ่านไม่ตรงกัน' };
       return { ok: true };
     }
-
     function validateStoreName(name) {
       if (!name || name.length < 2) return { ok: false, msg: 'ชื่อร้านต้องมีอย่างน้อย 2 ตัวอักษร' };
       if (name.length > 100) return { ok: false, msg: 'ชื่อร้านยาวเกินไป' };
-      // Prevent HTML injection characters
       if (/[<>{}]/.test(name)) return { ok: false, msg: 'ชื่อร้านมีอักขระที่ไม่ปลอดภัย' };
       return { ok: true };
     }
-
     function validateOwner(name) {
       if (!name || name.length < 2) return { ok: false, msg: 'กรุณากรอกชื่อเจ้าของ' };
       if (name.length > 60) return { ok: false, msg: 'ชื่อยาวเกินไป' };
       if (/[<>{}]/.test(name)) return { ok: false, msg: 'ชื่อมีอักขระที่ไม่ปลอดภัย' };
       return { ok: true };
     }
-
     function validatePhone(phone) {
       if (!phone) return { ok: false, msg: 'กรุณากรอกเบอร์โทร' };
-      // Allow digits, +, -, spaces, parentheses
       if (!/^[\d\s\+\-()]{9,20}$/.test(phone)) return { ok: false, msg: 'เบอร์โทรไม่ถูกต้อง (9-20 หลัก)' };
       const digits = phone.replace(/\D/g, '');
       if (digits.length < 9 || digits.length > 15) return { ok: false, msg: 'เบอร์โทรต้องมี 9-15 หลัก' };
       return { ok: true };
     }
-
     function validateFacebook(name) {
       if (!name || name.length < 2) return { ok: false, msg: 'กรุณากรอกชื่อ Facebook' };
       if (name.length > 100) return { ok: false, msg: 'ชื่อ Facebook ยาวเกินไป' };
@@ -1743,62 +2161,24 @@
       let errId = '';
       let inputId = '';
       switch (field) {
-        case 'email':
-          inputId = 'reg-email';
-          errId = 'err-email';
-          result = validateEmail(document.getElementById(inputId).value.trim());
-          break;
-        case 'password':
-          inputId = 'reg-password';
-          errId = 'err-password';
-          result = validatePassword(document.getElementById(inputId).value);
-          break;
-        case 'password-confirm':
-          inputId = 'reg-password-confirm';
-          errId = 'err-password-confirm';
-          result = validatePasswordConfirm(
-            document.getElementById('reg-password').value,
-            document.getElementById(inputId).value
-          );
-          break;
-        case 'store-name':
-          inputId = 'reg-store-name';
-          errId = 'err-store-name';
-          result = validateStoreName(document.getElementById(inputId).value.trim());
-          break;
-        case 'owner':
-          inputId = 'reg-owner';
-          errId = 'err-owner';
-          result = validateOwner(document.getElementById(inputId).value.trim());
-          break;
-        case 'phone':
-          inputId = 'reg-phone';
-          errId = 'err-phone';
-          result = validatePhone(document.getElementById(inputId).value.trim());
-          break;
-        case 'facebook':
-          inputId = 'reg-facebook';
-          errId = 'err-facebook';
-          result = validateFacebook(document.getElementById(inputId).value.trim());
-          break;
+        case 'email': inputId = 'reg-email'; errId = 'err-email'; result = validateEmail(document.getElementById(inputId).value.trim()); break;
+        case 'password': inputId = 'reg-password'; errId = 'err-password'; result = validatePassword(document.getElementById(inputId).value); break;
+        case 'password-confirm': inputId = 'reg-password-confirm'; errId = 'err-password-confirm'; result = validatePasswordConfirm(document.getElementById('reg-password').value, document.getElementById(inputId).value); break;
+        case 'store-name': inputId = 'reg-store-name'; errId = 'err-store-name'; result = validateStoreName(document.getElementById(inputId).value.trim()); break;
+        case 'owner': inputId = 'reg-owner'; errId = 'err-owner'; result = validateOwner(document.getElementById(inputId).value.trim()); break;
+        case 'phone': inputId = 'reg-phone'; errId = 'err-phone'; result = validatePhone(document.getElementById(inputId).value.trim()); break;
+        case 'facebook': inputId = 'reg-facebook'; errId = 'err-facebook'; result = validateFacebook(document.getElementById(inputId).value.trim()); break;
       }
       const input = document.getElementById(inputId);
       const errEl = document.getElementById(errId);
       if (input) {
         input.classList.remove('reg-input-valid', 'reg-input-invalid');
         const val = input.value.trim();
-        if (val) {
-          input.classList.add(result.ok ? 'reg-input-valid' : 'reg-input-invalid');
-        }
+        if (val) input.classList.add(result.ok ? 'reg-input-valid' : 'reg-input-invalid');
       }
       if (errEl && showError) {
-        if (result.ok) {
-          errEl.textContent = '';
-          errEl.classList.remove('show');
-        } else {
-          errEl.textContent = result.msg || '';
-          errEl.classList.add('show');
-        }
+        if (result.ok) { errEl.textContent = ''; errEl.classList.remove('show'); }
+        else { errEl.textContent = result.msg || ''; errEl.classList.add('show'); }
       } else if (errEl && result.ok) {
         errEl.classList.remove('show');
       }
@@ -1811,7 +2191,6 @@
       const meter = document.getElementById('pwd-meter');
       if (!pwd) { meter.classList.add('hidden'); return; }
       meter.classList.remove('hidden');
-
       const reqs = [
         { el: 'pwd-req-1', ok: pwd.length >= 8 },
         { el: 'pwd-req-2', ok: /[a-zA-Z]/.test(pwd) && /[0-9]/.test(pwd) },
@@ -1826,7 +2205,6 @@
           el.querySelector('span').textContent = r.ok ? '✓' : '○';
         }
       });
-
       let score = 0;
       if (pwd.length >= 8) score++;
       if (pwd.length >= 12) score++;
@@ -1834,7 +2212,6 @@
       if (/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) score++;
       if (score === 0) score = 1;
       if (score > 4) score = 4;
-
       const bar = document.getElementById('pwd-bar');
       const label = document.getElementById('pwd-label');
       const colors = ['#ef4444', '#f59e0b', '#10b981', '#059669'];
@@ -1866,8 +2243,6 @@
       const text = document.getElementById('reg-progress-text');
       if (bar) bar.style.width = pct + '%';
       if (text) text.textContent = pct + '%';
-
-      // Mark sections as done
       document.querySelectorAll('.reg-section').forEach(section => {
         const sectionName = section.dataset.section;
         let sectionFields = [];
@@ -1879,7 +2254,6 @@
           if (!el) return false;
           const v = el.value.trim();
           if (!v) return false;
-          // Use individual validators
           if (id === 'reg-email') return validateEmail(v).ok;
           if (id === 'reg-password') return validatePassword(v).ok;
           if (id === 'reg-password-confirm') return validatePasswordConfirm(document.getElementById('reg-password').value, v).ok;
@@ -1893,34 +2267,146 @@
       });
     }
 
-    function showTerms() {
-      showToast('เงื่อนไข: ใช้เพื่อธุรกิจของคุณเท่านั้น ข้อมูล FREE เก็บในเครื่อง', 'warning', 4000);
+    // Terms & Privacy modal
+    function showTermsModal() {
+      document.getElementById('terms-modal').classList.remove('hidden');
+    }
+    function closeTermsModal() {
+      document.getElementById('terms-modal').classList.add('hidden');
+    }
+    function acceptTerms() {
+      state.termsAcceptedAt = Date.now();
+      state.termsVersion = TERMS_VERSION;
+      saveState();
+      closeTermsModal();
+      // Auto-check both checkboxes
+      const cb1 = document.getElementById('reg-terms');
+      const cb2 = document.getElementById('cr-terms');
+      if (cb1) cb1.checked = true;
+      if (cb2) cb2.checked = true;
+      showToast('✓ ยอมรับเงื่อนไขแล้ว');
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // FORGOT PASSWORD
-    // ═══════════════════════════════════════════════════════════════════════
+    // Forgot Password (2-path)
     function openForgotPassword() {
       document.getElementById('forgot-email').value = document.getElementById('login-email').value || '';
+      // Reset modal body to initial state
+      resetForgotPasswordModal();
       document.getElementById('forgot-password-modal').classList.remove('hidden');
     }
     function closeForgotPassword() { document.getElementById('forgot-password-modal').classList.add('hidden'); }
+    function resetForgotPasswordModal() {
+      document.getElementById('forgot-password-body').innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold">🔑 กู้คืนรหัสผ่าน</h3>
+          <button onclick="closeForgotPassword()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+        </div>
+        <p class="text-xs text-zinc-500 mb-4">กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์รีเซ็ตรหัสผ่านไปให้</p>
+        <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+          <input id="forgot-email" type="email" required autocomplete="email" placeholder="your@email.com" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-sm focus:border-emerald-500 focus:outline-none" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">ส่งลิงก์รีเซ็ต</button>
+        </form>
+        <div class="relative my-3 flex items-center">
+          <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+          <span class="px-2 text-[10px] text-zinc-400">หรือ</span>
+          <div class="flex-grow border-t border-zinc-200 dark:border-zinc-800"></div>
+        </div>
+        <button onclick="closeForgotPassword();signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>ใช้ Google Sign-In แทน</span>
+        </button>
+      `;
+    }
+
     async function handleForgotPassword(e) {
       e.preventDefault();
       const email = document.getElementById('forgot-email').value.trim();
       if (!validateEmail(email).ok) return showToast('รูปแบบอีเมลไม่ถูกต้อง', 'error');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'กำลังส่ง...'; }
       try {
+        let methods = [];
+        try {
+          methods = await firebaseAuth.fetchSignInMethodsForEmail(email);
+        } catch {}
+        
+        // Google-only account
+        if (methods.length === 1 && methods[0] === 'google.com') {
+          showForgotPasswordGoogle(email);
+          return;
+        }
+        
         await firebaseAuth.sendPasswordResetEmail(email);
-        closeForgotPassword();
-        showToast('📧 ส่งลิงก์รีเซ็ตรหัสผ่านแล้ว — เช็คอีเมล');
+        showForgotPasswordSuccess(email);
       } catch (err) {
-        showToast(userMsg(err.message), 'error');
+        let msg = userMsg(err.message);
+        if (err.code === 'auth/user-not-found') msg = 'ไม่พบบัญชีนี้ — ลองสมัครสมาชิก';
+        else if (err.code === 'auth/too-many-requests') msg = 'ส่งหลายครั้งเกินไป — ลองใหม่ภายหลัง';
+        else if (err.code === 'auth/network-request-failed') msg = 'เชื่อมต่ออินเทอร์เน็ตไม่ได้';
+        else if (err.code === 'auth/invalid-email') msg = 'รูปแบบอีเมลไม่ถูกต้อง';
+        showToast(msg, 'error');
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'ส่งลิงก์รีเซ็ต'; }
       }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // LOADING HELPERS
-    // ═══════════════════════════════════════════════════════════════════════
+    function showForgotPasswordSuccess(email) {
+      document.getElementById('forgot-password-body').innerHTML = `
+        <div class="text-center">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <h3 class="text-base font-bold mb-2">📧 ส่งลิงก์แล้ว!</h3>
+          <p class="text-xs text-zinc-500 mb-3">เราส่งลิงก์รีเซ็ตรหัสผ่านไปที่:</p>
+          <p class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400 mb-4 break-all">${escapeHtml(email)}</p>
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[11px] text-left space-y-1 mb-4">
+            <div class="flex items-start gap-2"><span>📬</span><span>เช็คใน Inbox หรือ <strong>Spam/Junk</strong></span></div>
+            <div class="flex items-start gap-2"><span>🔗</span><span>ลิงก์ใช้ได้ <strong>1 ครั้ง</strong></span></div>
+            <div class="flex items-start gap-2"><span>⏱</span><span>หมดอายุใน <strong>1 ชั่วโมง</strong></span></div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="closeForgotPassword()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-medium">← กลับ</button>
+            <button onclick="resendReset('${escapeHtml(email)}')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">ส่งอีกครั้ง</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showForgotPasswordGoogle(email) {
+      document.getElementById('forgot-password-body').innerHTML = `
+        <div class="text-center">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500">
+            <svg class="w-7 h-7" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          </div>
+          <h3 class="text-base font-bold mb-2">🔐 บัญชี Google</h3>
+          <p class="text-xs text-zinc-500 mb-3 leading-relaxed">
+            บัญชีนี้สมัครด้วย Google<br>
+            <span class="text-blue-600 dark:text-blue-400 font-mono">${escapeHtml(email)}</span><br>
+            ไม่มีรหัสผ่านให้รีเซ็ต
+          </p>
+          <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 mb-4 text-xs text-blue-700 dark:text-blue-400">
+            👉 กด "Continue with Google" เพื่อเข้าสู่ระบบอีกครั้ง
+          </div>
+          <div class="flex flex-col gap-2">
+            <button onclick="closeForgotPassword();signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border-2 border-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-white dark:border-zinc-700 text-xs font-semibold flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              <span>Continue with Google</span>
+            </button>
+            <button onclick="closeForgotPassword()" class="w-full py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-medium">← กลับหน้า login</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function resendReset(email) {
+      try {
+        await firebaseAuth.sendPasswordResetEmail(email);
+        showToast('📧 ส่งอีกครั้งแล้ว');
+      } catch (e) {
+        showToast(userMsg(e.message), 'error');
+      }
+    }
+
+    // Loading helpers
     function showLoading(text = 'กำลังดำเนินการ...') {
       document.getElementById('auth-loading-text').textContent = text;
       document.getElementById('auth-loading').classList.remove('hidden');
@@ -1932,18 +2418,25 @@
       const lbtn = document.getElementById('login-submit-btn');
       if (lbtn) lbtn.disabled = false;
     }
+    function hideBootScreen() {
+      const bs = document.getElementById('boot-screen');
+      if (!bs) return;
+      bs.classList.add('hidden-boot');
+      setTimeout(() => bs.remove(), 400);
+    }
 
     // ═══════════════════════════════════════════════════════════════════════
     // LOAD FROM WORKER (PRO)
     // ═══════════════════════════════════════════════════════════════════════
     async function loadFromWorker() {
       try {
+        // No .catch on each — one fail = whole fail (prevent silent wipe)
         const [prodRes, salesRes, catRes, ctryRes, setRes] = await Promise.all([
-          apiCall('/api/org/products').catch(() => ({ products: [] })),
-          apiCall('/api/org/sales?limit=500').catch(() => ({ sales: [] })),
-          apiCall('/api/org/categories').catch(() => ({ categories: [] })),
-          apiCall('/api/org/countries').catch(() => ({ countries: [] })),
-          apiCall('/api/org/settings').catch(() => ({ settings: {} })),
+          apiCall('/api/org/products'),
+          apiCall('/api/org/sales?limit=500'),
+          apiCall('/api/org/categories'),
+          apiCall('/api/org/countries'),
+          apiCall('/api/org/settings'),
         ]);
 
         state.products = (prodRes.products || []).map(p => ({
@@ -1962,6 +2455,7 @@
           pinned: p.pinned === true,
           lockedUntil: p.locked_until ? new Date(p.locked_until).getTime() : null,
           updatedAt: p.updated_at,
+          createdAt: p.created_at ? new Date(p.created_at).getTime() : null,
           clientId: p.client_id,
         }));
 
@@ -1995,10 +2489,280 @@
           state.settings = { ...state.settings, ...setRes.settings };
         }
         saveState();
+        lastLoadTime = Date.now();
       } catch (e) {
         console.error('[loadFromWorker]', e);
-        throw e;
+        throw e;  // ← don't swallow
       }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // MIGRATION (PRO upgrade — animated)
+    // ═══════════════════════════════════════════════════════════════════════
+    async function migrateToCloudWithAnimation() {
+      const snapshot = {
+        categories: [...state.categories],
+        countries: [...state.countries],
+        products: [...state.products],
+        sales: [...state.sales],
+        stockHistory: [...(state.stockHistory || [])],
+      };
+      
+      if (!snapshot.products.length && !snapshot.sales.length && !snapshot.categories.length) {
+        // Nothing to migrate
+        await loadFromWorker();
+        return;
+      }
+      
+      showMigrationOverlay();
+      migrationState = { snapshot, currentPhase: 0, phases: [] };
+      
+      const phases = [
+        { 
+          key: 'categories', 
+          label: 'หมวดหมู่', 
+          icon: '📁', 
+          items: snapshot.categories.map(c => ({
+            client_id: c.id,
+            name: c.name,
+            emoji: c.emoji,
+            sort_order: c.sortOrder || 0,
+          })),
+        },
+        { 
+          key: 'countries', 
+          label: 'ประเทศ', 
+          icon: '🌍', 
+          items: snapshot.countries.map((name, i) => ({
+            client_id: name,
+            name,
+            sort_order: i,
+          })),
+        },
+        { 
+          key: 'products', 
+          label: 'สินค้า', 
+          icon: '📦', 
+          items: snapshot.products.map(p => ({
+            client_id: p.id,
+            name: p.name,
+            barcode: p.barcode,
+            price: p.price,
+            cost: p.cost || 0,
+            stock: p.stock,
+            min_stock: p.minStock || 5,
+            max_stock: p.maxStock || 20,
+            color: p.color,
+            icon: p.icon,
+            pinned: !!p.pinned,
+            category_client_id: p.categoryId,
+            updated_at: p.updatedAt,
+          })),
+        },
+        { 
+          key: 'sales', 
+          label: 'การขาย', 
+          icon: '🧾', 
+          items: snapshot.sales.map(s => ({
+            client_id: s.id,
+            receipt_id: s.receiptId,
+            product_id: s.productId,
+            name: s.name,
+            price: s.price,
+            qty: s.qty,
+            total: s.total,
+            status: s.status,
+            via_scan: !!s.viaScan,
+            country: s.country,
+            payment: s.payment,
+            note: s.note || '',
+            ts: s.ts,
+            client_id: s.id,
+          })),
+        },
+        { 
+          key: 'stock_history', 
+          label: 'ประวัติสต็อก', 
+          icon: '📊', 
+          items: snapshot.stockHistory.map(h => ({
+            client_id: h.id,
+            product_id: h.productId,
+            product_name: h.productName,
+            icon: h.icon,
+            qty: h.qty,
+            source: h.source,
+          })),
+        },
+      ];
+      
+      migrationState.phases = phases;
+      renderMigrationSteps(phases, 0);
+      
+      for (let i = 0; i < phases.length; i++) {
+        migrationState.currentPhase = i;
+        updateMigrationStep(i, 'active');
+        updateMigrationProgress(i, phases.length);
+        
+        const phase = phases[i];
+        if (!phase.items.length) {
+          updateMigrationStep(i, 'skip');
+          continue;
+        }
+        
+        try {
+          await apiCall('/api/org/migrate/batch', {
+            method: 'POST',
+            body: {
+              phase: phase.key,
+              items: phase.items,
+              finalize: i === phases.length - 1,
+            },
+          });
+          updateMigrationStep(i, 'done');
+        } catch (e) {
+          updateMigrationStep(i, 'error');
+          showMigrationError(e, i);
+          return;  // stop, let user retry
+        }
+      }
+      
+      updateMigrationProgress(phases.length, phases.length);
+      await showMigrationSuccess();
+    }
+
+    async function retryMigration() {
+      if (!migrationState || !migrationState.snapshot) {
+        hideMigrationOverlay();
+        return;
+      }
+      const { snapshot, currentPhase } = migrationState;
+      hideMigrationError();
+      
+      // Re-run from current phase
+      try {
+        await migrateFromPhase(currentPhase, snapshot);
+      } catch (e) {
+        showMigrationError(e, currentPhase);
+      }
+    }
+
+    async function migrateFromPhase(startPhase, snapshot) {
+      const phases = migrationState.phases;
+      for (let i = startPhase; i < phases.length; i++) {
+        migrationState.currentPhase = i;
+        updateMigrationStep(i, 'active');
+        updateMigrationProgress(i, phases.length);
+        
+        const phase = phases[i];
+        if (!phase.items.length) {
+          updateMigrationStep(i, 'skip');
+          continue;
+        }
+        
+        try {
+          await apiCall('/api/org/migrate/batch', {
+            method: 'POST',
+            body: {
+              phase: phase.key,
+              items: phase.items,
+              finalize: i === phases.length - 1,
+            },
+          });
+          updateMigrationStep(i, 'done');
+        } catch (e) {
+          updateMigrationStep(i, 'error');
+          showMigrationError(e, i);
+          throw e;
+        }
+      }
+      updateMigrationProgress(phases.length, phases.length);
+      await showMigrationSuccess();
+    }
+
+    function showMigrationOverlay() {
+      const ov = document.getElementById('migration-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.remove('hidden-mig');
+      document.getElementById('migration-error').classList.add('hidden');
+      document.getElementById('migration-progress').style.width = '0%';
+      document.getElementById('migration-pct').textContent = '0%';
+    }
+    function hideMigrationOverlay() {
+      const ov = document.getElementById('migration-overlay');
+      ov.classList.add('hidden-mig');
+      setTimeout(() => ov.classList.add('hidden'), 400);
+      migrationState = null;
+    }
+    function renderMigrationSteps(phases, currentIdx) {
+      const el = document.getElementById('migration-steps');
+      el.innerHTML = phases.map((p, i) => {
+        let status = 'pending';
+        let statusIcon = '○';
+        if (i < currentIdx) { status = 'done'; statusIcon = '✓'; }
+        else if (i === currentIdx) { status = 'active'; statusIcon = '⟳'; }
+        return `<div id="mig-step-${i}" class="flex items-center gap-2 ${status === 'done' ? 'opacity-90' : status === 'active' ? 'opacity-100' : 'opacity-60'}">
+          <span class="w-5 text-center" id="mig-step-icon-${i}">${statusIcon}</span>
+          <span class="text-base">${p.icon}</span>
+          <span class="flex-1">${p.label}</span>
+          <span class="font-mono text-[10px] opacity-70">${p.items.length}</span>
+        </div>`;
+      }).join('');
+    }
+    function updateMigrationStep(idx, status) {
+      const row = document.getElementById(`mig-step-${idx}`);
+      const icon = document.getElementById(`mig-step-icon-${idx}`);
+      if (!row || !icon) return;
+      if (status === 'active') {
+        icon.textContent = '⟳';
+        icon.className = 'w-5 text-center migrate-spin';
+        row.className = 'flex items-center gap-2 opacity-100';
+      } else if (status === 'done') {
+        icon.textContent = '✓';
+        icon.className = 'w-5 text-center migrate-check';
+        row.className = 'flex items-center gap-2 opacity-90';
+      } else if (status === 'skip') {
+        icon.textContent = '−';
+        icon.className = 'w-5 text-center opacity-50';
+        row.className = 'flex items-center gap-2 opacity-50';
+      } else if (status === 'error') {
+        icon.textContent = '✗';
+        icon.className = 'w-5 text-center text-rose-300';
+        row.className = 'flex items-center gap-2 opacity-100';
+      }
+    }
+    function updateMigrationProgress(done, total) {
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('migration-progress').style.width = pct + '%';
+      document.getElementById('migration-pct').textContent = pct + '%';
+    }
+    function showMigrationError(err, phaseIdx) {
+      const el = document.getElementById('migration-error');
+      const msg = document.getElementById('migration-error-msg');
+      el.classList.remove('hidden');
+      msg.textContent = 'ซิงค์ล้มเหลว: ' + (err.message || 'Unknown error');
+    }
+    function hideMigrationError() {
+      document.getElementById('migration-error').classList.add('hidden');
+    }
+    async function showMigrationSuccess() {
+      updateMigrationProgress(1, 1);
+      // Confetti (24 pieces)
+      const colors = ['#10b981', '#34d399', '#6ee7b7', '#fbbf24', '#f59e0b', '#22c55e'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = (Math.random() * 0.4) + 's';
+        el.style.animationDuration = (1.5 + Math.random() * 1.2) + 's';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+      await new Promise(r => setTimeout(r, 1200));
+      await loadFromWorker();
+      hideMigrationOverlay();
+      showToast('🎉 ซิงค์ขึ้นคลาวด์สำเร็จ!', 'success', 4000);
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -2009,7 +2773,8 @@
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
-      const isAuthed = !!org;
+      const isAuthed = !!session;
+      document.getElementById('btn-signin').classList.toggle('hidden', isAuthed);
       document.getElementById('btn-superadmin').classList.toggle('hidden', !isAdmin);
       if (view === 'pos') switchPosTab('home');
       updateTierDisplay();
@@ -2023,7 +2788,8 @@
         return;
       }
       ['home', 'sell', 'history', 'inventory', 'qr', 'analytics'].forEach(t => {
-        document.getElementById(`pos-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const el = document.getElementById(`pos-tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
         const nav = document.querySelector(`[data-tab="${t}"]`);
         if (nav) {
           nav.className = t === tab
@@ -2044,20 +2810,14 @@
     // ═══════════════════════════════════════════════════════════════════════
     // PRODUCT HELPERS
     // ═══════════════════════════════════════════════════════════════════════
-    function isProductLocked(p) {
-      return p && p.lockedUntil && Date.now() < p.lockedUntil;
-    }
+    function isProductLocked(p) { return p && p.lockedUntil && Date.now() < p.lockedUntil; }
     function getUnusedColor() {
       const used = new Set(state.products.map(p => (p.color || '').toLowerCase()));
       for (const c of COLOR_PALETTE) if (!used.has(c.toLowerCase())) return c;
       return COLOR_PALETTE[0];
     }
     function getProductTotalStock(p) { return p.stock || 0; }
-
-    function findSellableItem(id) {
-      return state.products.find(p => p.id === id);
-    }
-
+    function findSellableItem(id) { return state.products.find(p => p.id === id); }
     function deductStock(id, qty) {
       const p = state.products.find(x => x.id === id);
       if (p) p.stock = Math.max(0, p.stock - qty);
@@ -2066,7 +2826,6 @@
       const p = state.products.find(x => x.id === id);
       if (p) p.stock += qty;
     }
-
     function logStockMovement(productId, qty, source) {
       if (!state.stockHistory) state.stockHistory = [];
       const p = state.products.find(x => x.id === productId);
@@ -2116,7 +2875,7 @@
       const greetEl = document.getElementById('home-greeting');
       if (greetEl) greetEl.textContent = greet;
 
-      const storeName = org?.store_name || '—';
+      const storeName = org?.store_name || 'ร้านของฉัน';
       const homeStore = document.getElementById('home-store-name');
       if (homeStore) homeStore.textContent = storeName;
       const posStore = document.getElementById('pos-store-name');
@@ -2134,14 +2893,12 @@
       if (ctySection) ctySection.style.display = state.settings.showCountryPills !== false ? '' : 'none';
       if (scanCard) scanCard.style.display = state.settings.showScanner !== false ? '' : 'none';
 
-      // Categories
       const catPills = document.getElementById('sell-category-pills');
       if (catPills) {
         catPills.innerHTML = `<button onclick="selectCategory('all')" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors flex items-center gap-1.5 ${state.selectedCategory === 'all' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-700 hover:border-emerald-500'}"><span>📂</span>ทั้งหมด</button>` +
           state.categories.map(c => `<button onclick="selectCategory('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors flex items-center gap-1.5 ${state.selectedCategory === c.id ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-700 hover:border-emerald-500'}"><span>${c.emoji}</span>${escapeHtml(c.name)}</button>`).join('');
       }
 
-      // Countries
       const ctyPills = document.getElementById('sell-country-pills');
       if (ctyPills) {
         ctyPills.innerHTML = state.countries.map(c => `<button onclick="selectCountry('${escapeHtml(c)}')" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${state.selectedCountry === c ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-700 hover:border-emerald-500'}">${escapeHtml(c)}</button>`).join('');
@@ -2150,8 +2907,13 @@
       const ctyLabel = document.getElementById('cart-country-label');
       if (ctyLabel) ctyLabel.textContent = state.selectedCountry;
 
-      // Products
-      const filtered = state.products.filter(p => state.selectedCategory === 'all' || p.categoryId === state.selectedCategory);
+      const filtered = state.products
+        .filter(p => state.selectedCategory === 'all' || p.categoryId === state.selectedCategory)
+        .sort((a, b) => {
+          if (a.pinned && !b.pinned) return -1;
+          if (!a.pinned && b.pinned) return 1;
+          return 0;
+        });
       const grid = document.getElementById('sell-product-grid');
       if (grid) {
         const showRemain = state.settings.showRemainingStock !== false;
@@ -2164,8 +2926,9 @@
             const inCart = state.cart.find(c => c.id === p.id)?.qty || 0;
             const avail = p.stock - inCart;
             const disabled = avail <= 0 && !locked;
-            const borderColor = locked ? '#3b82f6' : (p.color + '66');
+            const borderColor = locked ? '#3b82f6' : ((p.color || '#10b981') + '66');
             return `<button onclick="addToCart('${p.id}')" ${disabled ? 'disabled' : ''} class="relative text-left p-3 rounded-2xl bg-white dark:bg-zinc-900 border-2 transition-transform active:scale-95 disabled:opacity-40 ${locked ? 'opacity-70' : ''}" style="border-color:${borderColor}">
+              ${p.pinned ? `<span class="absolute top-1 left-1 text-xs">📌</span>` : ''}
               ${inCart > 0 && !locked ? `<span class="absolute -top-1.5 -right-1.5 min-w-[26px] h-[26px] px-1.5 rounded-full bg-rose-500 text-white text-[12px] font-bold flex items-center justify-center shadow-lg">${inCart}</span>` : ''}
               <div class="flex items-center justify-between mb-1.5">
                 <div class="flex items-center gap-1.5">
@@ -2181,7 +2944,6 @@
         }
       }
 
-      // Payment methods
       const payMethods = document.getElementById('payment-methods');
       if (payMethods) {
         payMethods.innerHTML = PAYMENTS.map(pm => `<button onclick="selectPayment('${pm}')" class="py-1.5 rounded-lg text-[11px] font-medium border ${state.selectedPayment === pm ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-700'}">${pm === 'ยังไม่จ่าย' ? 'ยังไม่จ่าย (จอง)' : pm}</button>`).join('');
@@ -2227,6 +2989,7 @@
         state.cart = [];
         state.cartNote = '';
         state.cashGiven = 0;
+        state.cashInput = '';
         renderSell();
         showToast('ล้างตะกร้าแล้ว');
       });
@@ -2267,14 +3030,22 @@
       const el = document.getElementById('floating-confirm');
       if (!el) return;
       const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const show = state.settings.showFloatingConfirm !== false && state.cart.length > 0 && document.getElementById('pos-tab-sell').classList.contains('hidden') === false;
+      const inSellTab = !document.getElementById('pos-tab-sell').classList.contains('hidden');
+      const show = state.settings.showFloatingConfirm !== false && state.cart.length > 0 && inSellTab;
       el.classList.toggle('hidden', !show);
+      if (!show) return;
+      const labelEl = el.querySelector('.floating-label');
+      if (labelEl) labelEl.textContent = state.selectedPayment === 'ยังไม่จ่าย' ? 'ชำระ' : 'คำนวณเงินทอน';
       const ft = document.getElementById('floating-total');
       if (ft) ft.textContent = fmtPrice(total);
     }
 
     function checkoutFromFloating() {
-      checkoutCart();
+      if (state.selectedPayment === 'ยังไม่จ่าย') {
+        checkoutCart();
+        return;
+      }
+      openCashCalculator();
     }
 
     async function checkoutCart() {
@@ -2284,6 +3055,7 @@
       const status = state.selectedPayment === 'ยังไม่จ่าย' ? 'UNPAID' : 'PAID';
       const note = state.selectedPayment === 'ยังไม่จ่าย' ? (state.cartNote || '') : '';
       const clientId = uuid();
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
       const items = state.cart.map(c => {
         const p = findSellableItem(c.id);
         return {
@@ -2295,7 +3067,6 @@
         };
       });
 
-      // Optimistic: deduct stock locally
       const salesForOptimistic = state.cart.map(c => {
         const p = findSellableItem(c.id);
         if (p) deductStock(c.id, c.qty);
@@ -2319,20 +3090,20 @@
       state.sales.unshift(...salesForOptimistic);
       lastCheckout = { receiptId: salesForOptimistic[0].receiptId, sales: salesForOptimistic, ts: Date.now() };
 
-      // Clear cart
       state.cart = [];
       state.cartNote = '';
+      const cashGiven = state.cashGiven || null;
+      const cashChange = (cashGiven !== null && cashGiven >= total) ? cashGiven - total : null;
       state.cashGiven = 0;
+      state.cashInput = '';
       saveState();
       renderSell();
       renderDashboard();
 
-      // Show effects
       showCheckoutEffect();
       if (hasProFeatures() && state.settings.thankYouMessage !== false) showThankYou();
       if (state.settings.showUndoToast !== false) showUndoToast(`บันทึกการขาย (${state.selectedPayment})`);
 
-      // Sync to Worker (if PRO) — or queue if offline
       if (shouldUseWorker()) {
         const payload = {
           client_id: clientId,
@@ -2342,13 +3113,12 @@
           status,
           note,
           via_scan: false,
-          cash_given: state.cashGiven || null,
-          cash_change: null,
+          cash_given: cashGiven,
+          cash_change: cashChange,
         };
         try {
           if (navigator.onLine) {
             const res = await apiCall('/api/org/sales', { method: 'POST', body: payload });
-            // Update optimistic sales with real receipt_id
             state.sales = state.sales.map(s => {
               if (s.receiptId === lastCheckout.receiptId) {
                 return { ...s, receiptId: res.receipt_id, pendingSync: false };
@@ -2363,14 +3133,13 @@
           }
         } catch (e) {
           if (e.status === 409) {
-            // Stock insufficient — reload from worker
             showToast('❌ ' + userMsg(e.message), 'error');
             try { await loadFromWorker(); } catch {}
-            // Remove optimistic sales
             state.sales = state.sales.filter(s => s.receiptId !== lastCheckout.receiptId);
             saveState();
             renderDashboard();
-          } else if (e.status === 0 || !navigator.onLine) {
+          } else if (e.status === 0 || e.status >= 500 || !navigator.onLine) {
+            // Queue on network/server errors (not 4xx)
             queue.push({ id: uuid(), type: 'checkout', payload, ts: Date.now(), retries: 0, tempReceiptId: lastCheckout.receiptId });
             saveQueue();
             updateOfflineBadge();
@@ -2384,7 +3153,7 @@
     function showCheckoutEffect() {
       if (state.settings.checkoutEffect === false) return;
       const colors = ['#10b981', '#34d399', '#6ee7b7', '#fbbf24', '#f59e0b', '#22c55e'];
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 24; i++) {
         const el = document.createElement('div');
         el.className = 'confetti-piece';
         el.style.left = Math.random() * 100 + '%';
@@ -2424,10 +3193,13 @@
       undoToastTimer = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); lastCheckout = null; undoToastTimer = null; }, duration);
     }
 
-    function undoLastCheckout() {
+    async function undoLastCheckout() {
       if (!lastCheckout) return;
       const rid = lastCheckout.receiptId;
-      state.sales.filter(s => s.receiptId === rid).forEach(s => addStock(s.productId, s.qty));
+      const salesToUndo = state.sales.filter(s => s.receiptId === rid);
+      
+      // Local undo
+      salesToUndo.forEach(s => addStock(s.productId, s.qty));
       state.sales = state.sales.filter(s => s.receiptId !== rid);
       lastCheckout = null;
       if (undoToastTimer) { clearTimeout(undoToastTimer); undoToastTimer = null; }
@@ -2437,7 +3209,153 @@
       renderSell();
       renderDashboard();
       renderHistory();
-      showToast('↶ ยกเลิกการขายสำเร็จ');
+      
+      // Worker undo (PRO only)
+      if (shouldUseWorker() && navigator.onLine) {
+        try {
+          for (const sale of salesToUndo) {
+            if (sale.id && !sale.id.startsWith('s_')) {
+              await apiCall(`/api/org/sales/${sale.id}`, { method: 'DELETE' });
+            } else {
+              // Sale has temp id — cannot undo via Worker; use client_id
+              // Skip for now (rare case)
+            }
+          }
+          showToast('↶ ยกเลิกการขายสำเร็จ');
+        } catch (e) {
+          console.error('[undoLastCheckout]', e);
+          showToast('ยกเลิกบนคลาวด์ล้มเหลว — รีโหลด', 'warning');
+          try { await loadFromWorker(); } catch {}
+        }
+      } else if (shouldUseWorker() && !navigator.onLine) {
+        for (const sale of salesToUndo) {
+          if (sale.id && !sale.id.startsWith('s_')) {
+            queue.push({ id: uuid(), type: 'sale_delete', payload: { id: sale.id }, ts: Date.now(), retries: 0 });
+          }
+        }
+        saveQueue();
+        updateOfflineBadge();
+        showToast('↶ ยกเลิกการขาย (จะ sync เมื่อออนไลน์)');
+      } else {
+        showToast('↶ ยกเลิกการขายสำเร็จ');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // CASH CALCULATOR
+    // ═══════════════════════════════════════════════════════════════════════
+    function openCashCalculator() {
+      if (!state.cart.length) {
+        showToast('กรุณาเลือกสินค้าก่อน', 'warning');
+        return;
+      }
+      state.cashInput = '';
+      state.cashGiven = 0;
+      state.cashCalcVisible = true;
+      saveState();
+      renderCashCalculator();
+      document.getElementById('cash-calculator-modal').classList.remove('hidden');
+    }
+
+    function closeCashCalculator() {
+      state.cashCalcVisible = false;
+      state.cashInput = '';
+      state.cashGiven = 0;
+      saveState();
+      document.getElementById('cash-calculator-modal').classList.add('hidden');
+    }
+
+    function renderCashCalculator() {
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const given = Number(state.cashInput) || 0;
+      const diff = given - total;
+      
+      const totalEl = document.getElementById('cash-total');
+      if (totalEl) totalEl.textContent = fmtPrice(total);
+      
+      const inputEl = document.getElementById('cash-input-display');
+      if (inputEl) inputEl.textContent = state.cashInput ? Number(state.cashInput).toLocaleString() + '฿' : '—';
+      
+      const changeEl = document.getElementById('cash-change');
+      const shortageEl = document.getElementById('cash-shortage');
+      
+      if (diff >= 0 && given > 0) {
+        changeEl.classList.remove('hidden');
+        shortageEl.classList.add('hidden');
+        changeEl.querySelector('.amount').textContent = fmtPrice(diff);
+      } else if (given > 0 && diff < 0) {
+        changeEl.classList.add('hidden');
+        shortageEl.classList.remove('hidden');
+        shortageEl.querySelector('.amount').textContent = fmtPrice(Math.abs(diff));
+      } else {
+        changeEl.classList.add('hidden');
+        shortageEl.classList.add('hidden');
+      }
+      
+      const submitBtn = document.getElementById('cash-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = given < total;
+      }
+    }
+
+    function cashPadPress(digit) {
+      if (state.cashInput.length >= 8) return;
+      if (state.cashInput === '0' && digit !== '00') {
+        state.cashInput = digit === '0' ? '0' : digit;
+      } else if (state.cashInput === '' && digit === '00') {
+        state.cashInput = '0';
+      } else {
+        state.cashInput += digit;
+      }
+      state.cashGiven = Number(state.cashInput) || 0;
+      saveState();
+      renderCashCalculator();
+    }
+
+    function cashPadBackspace() {
+      state.cashInput = state.cashInput.slice(0, -1);
+      state.cashGiven = Number(state.cashInput) || 0;
+      saveState();
+      renderCashCalculator();
+    }
+
+    function cashPadBackspaceStart() {
+      backspaceTimer = setTimeout(() => {
+        state.cashInput = '';
+        state.cashGiven = 0;
+        saveState();
+        renderCashCalculator();
+        showToast('ล้างแล้ว');
+      }, 600);
+    }
+    function cashPadBackspaceEnd() {
+      clearTimeout(backspaceTimer);
+    }
+
+    function cashPadExact() {
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      state.cashInput = String(total);
+      state.cashGiven = total;
+      saveState();
+      renderCashCalculator();
+    }
+
+    function cashPadQuick(amount) {
+      state.cashInput = String(amount);
+      state.cashGiven = amount;
+      saveState();
+      renderCashCalculator();
+    }
+
+    async function cashCheckout() {
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const given = state.cashGiven;
+      if (given < total && state.selectedPayment !== 'ยังไม่จ่าย') {
+        showToast('จำนวนเงินไม่พอ', 'error');
+        return;
+      }
+      await checkoutCart();
+      closeCashCalculator();
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -2450,7 +3368,13 @@
           state.categories.map(c => `<button onclick="selectInventoryCategory('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors flex items-center gap-1.5 ${state.selectedInventoryCategory === c.id ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-700 hover:border-emerald-500'}"><span>${c.emoji}</span>${escapeHtml(c.name)}</button>`).join('');
       }
 
-      const filtered = state.products.filter(p => state.selectedInventoryCategory === 'all' || p.categoryId === state.selectedInventoryCategory);
+      const filtered = state.products
+        .filter(p => state.selectedInventoryCategory === 'all' || p.categoryId === state.selectedInventoryCategory)
+        .sort((a, b) => {
+          if (a.pinned && !b.pinned) return -1;
+          if (!a.pinned && b.pinned) return 1;
+          return 0;
+        });
       const el = document.getElementById('inventory-list');
       if (!el) return;
       if (!filtered.length) {
@@ -2491,6 +3415,7 @@
           <div class="flex gap-2 flex-wrap">
             ${locked ? `<button onclick="unlockProduct('${p.id}')" class="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">🔓 ปลดล็อค</button>` : `<button onclick="openStockForm('${p.id}')" class="flex-1 py-1.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-[#2dd47e] text-xs font-medium hover:bg-emerald-500/10">+ เติมสต็อก</button>`}
             <button onclick="openProductModal('${p.id}')" class="py-1.5 px-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-medium">แก้ไข</button>
+            <button onclick="togglePinProduct('${p.id}')" class="py-1.5 px-2 rounded-lg ${p.pinned ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400' : 'bg-zinc-100 dark:bg-zinc-800'} text-xs font-medium" title="${p.pinned ? 'เอา pin ออก' : 'ปักหมุด'}">${p.pinned ? '📌' : '📍'}</button>
             <button onclick="deleteProduct('${p.id}')" class="py-1.5 px-2 rounded-lg border border-rose-500/40 text-rose-500 text-xs font-medium hover:bg-rose-500/10">🗑</button>
           </div>
         </div>`;
@@ -2498,6 +3423,33 @@
     }
 
     function selectInventoryCategory(id) { state.selectedInventoryCategory = id; saveState(); renderInventory(); }
+
+    function togglePinProduct(id) {
+      if (!canUse('pinProducts')) { showUpgradeModal('pinProducts'); return; }
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const newVal = !p.pinned;
+      p.pinned = newVal;
+      saveState();
+      renderSell();
+      renderInventory();
+      showToast(newVal ? `📌 ปักหมุด ${p.name}` : `📍 เอาหมุดออก ${p.name}`);
+      
+      if (shouldUseWorker() && navigator.onLine) {
+        apiCall(`/api/org/products/${id}`, { method: 'PATCH', body: { pinned: newVal } }).catch(e => {
+          // Rollback on failure
+          p.pinned = !newVal;
+          saveState();
+          renderSell();
+          renderInventory();
+          showToast('Sync ล้มเหลว: ' + userMsg(e.message), 'error');
+        });
+      } else if (shouldUseWorker() && !navigator.onLine) {
+        queue.push({ id: uuid(), type: 'product_update', payload: { id, pinned: newVal }, ts: Date.now(), retries: 0 });
+        saveQueue();
+        updateOfflineBadge();
+      }
+    }
 
     function openProductModal(id) {
       const m = document.getElementById('product-modal');
@@ -2549,6 +3501,13 @@
         icon: document.getElementById('prod-icon').value || '🍜',
         categoryId: document.getElementById('prod-category').value || null,
       };
+      
+      // Barcode duplicate check (local)
+      const dupBarcode = state.products.find(p => p.barcode === data.barcode && p.id !== id);
+      if (dupBarcode) {
+        showToast(`บาร์โค้ด ${data.barcode} ซ้ำกับ "${dupBarcode.name}"`, 'warning');
+        return;
+      }
 
       if (shouldUseWorker() && navigator.onLine) {
         try {
@@ -2592,6 +3551,7 @@
               maxStock: res.max_stock || 20,
               lockedUntil: null,
               updatedAt: res.updated_at,
+              createdAt: Date.now(),
             });
             showToast(`เพิ่ม ${data.name}`);
           }
@@ -2610,7 +3570,7 @@
           }
         }
       } else {
-        // Local only (FREE or offline)
+        // Local only
         if (id) {
           const p = state.products.find(x => x.id === id);
           if (p) Object.assign(p, data);
@@ -2621,6 +3581,7 @@
             ...data,
             maxStock: Math.max(20, data.stock),
             lockedUntil: null,
+            createdAt: Date.now(),
           });
           showToast(`เพิ่ม ${data.name}`);
         }
@@ -2629,9 +3590,14 @@
         renderInventory();
         renderSell();
 
-        // Queue if PRO but offline
         if (shouldUseWorker() && !navigator.onLine) {
-          queue.push({ id: uuid(), type: id ? 'product_update' : 'product_create', payload: { ...data, id, client_id: clientId }, ts: Date.now(), retries: 0 });
+          queue.push({ 
+            id: uuid(), 
+            type: id ? 'product_update' : 'product_create', 
+            payload: id ? { ...data, id, expected_updated_at: state.products.find(x => x.id === id)?.updatedAt } : { ...data, client_id: clientId },
+            ts: Date.now(), 
+            retries: 0 
+          });
           saveQueue();
           updateOfflineBadge();
         }
@@ -2641,7 +3607,10 @@
     function deleteProduct(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      showConfirm('ลบสินค้า?', `ลบ "${p.name}"`, async () => {
+      const warningMsg = isFree() 
+        ? `ลบ "${p.name}"\n\n💾 ข้อมูลเก็บบนเครื่องนี้เท่านั้น — กรุณาบันทึก JSON สำรองไว้ หรือใช้โหมด PRO เพื่อสำรองข้อมูลบนเซิร์ฟเวอร์`
+        : `ลบ "${p.name}"`;
+      showConfirm('ลบสินค้า?', warningMsg, async () => {
         state.productTrash.unshift({ ...p, deletedAt: Date.now() });
         state.products = state.products.filter(x => x.id !== id);
         state.cart = state.cart.filter(c => c.id !== id);
@@ -2723,6 +3692,111 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════════
+    // TRASH (F01)
+    // ═══════════════════════════════════════════════════════════════════════
+    function openTrashModal() {
+      renderTrashList();
+      document.getElementById('trash-modal').classList.remove('hidden');
+    }
+    function closeTrashModal() {
+      document.getElementById('trash-modal').classList.add('hidden');
+    }
+    function renderTrashList() {
+      const el = document.getElementById('trash-list');
+      if (!el) return;
+      const items = shouldUseWorker() ? [] : (state.productTrash || []);
+      
+      if (shouldUseWorker()) {
+        // PRO: fetch from Worker
+        apiCall('/api/org/products/trash').then(res => {
+          const trash = res.trash || [];
+          el.innerHTML = trash.length ? trash.map(t => {
+            const p = t.product_data || {};
+            return `<div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-bold truncate">${escapeHtml(p.name || 'Unknown')}</div>
+                  <div class="text-[10px] text-zinc-500">${escapeHtml(p.barcode || '')} • ลบเมื่อ ${new Date(t.deleted_at).toLocaleDateString('th-TH')}</div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="restoreTrashItem('${t.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">↺ กู้คืน</button>
+                <button onclick="permanentDeleteTrash('${t.id}')" class="flex-1 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 text-xs font-medium">🗑 ลบถาวร</button>
+              </div>
+            </div>`;
+          }).join('') : '<div class="text-center text-xs text-zinc-400 py-8">ไม่มีสินค้าในถังขยะ</div>';
+        }).catch(e => {
+          el.innerHTML = `<div class="text-center text-xs text-rose-400 py-8">โหลดไม่สำเร็จ: ${escapeHtml(e.message)}</div>`;
+        });
+      } else {
+        // FREE: local trash
+        el.innerHTML = items.length ? items.map((p, idx) => `
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold truncate">${escapeHtml(p.name || 'Unknown')}</div>
+                <div class="text-[10px] text-zinc-500">${escapeHtml(p.barcode || '')} • ลบเมื่อ ${new Date(p.deletedAt).toLocaleDateString('th-TH')}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="restoreLocalTrash(${idx})" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">↺ กู้คืน</button>
+              <button onclick="permanentDeleteLocalTrash(${idx})" class="flex-1 py-1.5 rounded-lg border border-rose-500/40 text-rose-500 text-xs font-medium">🗑 ลบถาวร</button>
+            </div>
+          </div>
+        `).join('') : '<div class="text-center text-xs text-zinc-400 py-8">ไม่มีสินค้าในถังขยะ</div>';
+      }
+    }
+    
+    async function restoreTrashItem(trashId) {
+      try {
+        const res = await apiCall(`/api/org/products/${trashId}/restore`, { method: 'POST' });
+        showToast('↺ กู้คืนสำเร็จ');
+        await loadFromWorker();
+        renderTrashList();
+        renderInventory();
+        renderSell();
+      } catch (e) {
+        showToast('กู้คืนล้มเหลว: ' + userMsg(e.message), 'error');
+      }
+    }
+    
+    async function permanentDeleteTrash(trashId) {
+      showConfirm('ลบถาวร?', 'ไม่สามารถกู้คืนได้', async () => {
+        try {
+          await apiCall(`/api/org/products/trash/${trashId}`, { method: 'DELETE' });
+          showToast('ลบถาวรแล้ว');
+          renderTrashList();
+        } catch (e) {
+          showToast('ลบไม่สำเร็จ: ' + userMsg(e.message), 'error');
+        }
+      });
+    }
+    
+    function restoreLocalTrash(idx) {
+      const item = state.productTrash[idx];
+      if (!item) return;
+      const restored = { ...item };
+      delete restored.deletedAt;
+      restored.id = 'p_' + uuid();
+      state.products.push(restored);
+      state.productTrash.splice(idx, 1);
+      saveState();
+      showToast('↺ กู้คืนสำเร็จ');
+      renderTrashList();
+      renderInventory();
+      renderSell();
+    }
+    
+    function permanentDeleteLocalTrash(idx) {
+      showConfirm('ลบถาวร?', 'ไม่สามารถกู้คืนได้', () => {
+        state.productTrash.splice(idx, 1);
+        saveState();
+        showToast('ลบถาวรแล้ว');
+        renderTrashList();
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
     // HISTORY
     // ═══════════════════════════════════════════════════════════════════════
     function setHistoryFilter(v) { state.historyFilterStatus = v; saveState(); renderHistory(); }
@@ -2746,7 +3820,6 @@
     }
 
     function renderHistory() {
-      // Style buttons
       document.querySelectorAll('.hist-filter-btn').forEach(btn => {
         const active = btn.dataset.filter === state.historyFilterStatus;
         btn.className = active
@@ -2774,7 +3847,6 @@
         `;
       }
 
-      // Group by receipt
       const grouped = {};
       filtered.forEach(s => {
         const rid = s.receiptId || ('r_' + s.id);
@@ -2852,7 +3924,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    // QR (PRO)
+    // QR
     // ═══════════════════════════════════════════════════════════════════════
     const QR_SIZES = {
       S: { cols: 5, perPage: 35, cardMm: 35, gap: 2, pad: 8, borderMm: 1.5, paddingMm: 0.7, headerH: 4, footerH: 2.5 },
@@ -2975,7 +4047,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    // ANALYTICS (PRO)
+    // ANALYTICS
     // ═══════════════════════════════════════════════════════════════════════
     function updateAnalyticsFilter(key, val) { state.analyticsFilter[key] = val; saveState(); renderAnalytics(); }
     function getFilteredSales() {
@@ -3019,7 +4091,6 @@
         `;
       }
 
-      // Bar chart
       const barEl = document.getElementById('an-bar-chart');
       if (barEl) {
         const byProd = {};
@@ -3042,7 +4113,6 @@
         }
       }
 
-      // Donut chart
       const donutEl = document.getElementById('an-donut-chart');
       if (donutEl) {
         const byC = {};
@@ -3126,7 +4196,7 @@
 
       if (shouldUseWorker() && navigator.onLine) {
         try {
-          const res = await apiCall('/api/org/categories', { method: 'POST', body: { name, emoji, sort_order: cat.sortOrder } });
+          const res = await apiCall('/api/org/categories', { method: 'POST', body: { name, emoji, sort_order: cat.sortOrder, client_id: cat.id } });
           state.categories.push({ id: res.id, name, emoji, sortOrder: cat.sortOrder });
         } catch (e) {
           showToast('เพิ่มไม่สำเร็จ: ' + userMsg(e.message), 'error');
@@ -3202,7 +4272,7 @@
 
       if (shouldUseWorker() && navigator.onLine) {
         try {
-          await apiCall('/api/org/countries', { method: 'POST', body: { name, sort_order: state.countries.length } });
+          await apiCall('/api/org/countries', { method: 'POST', body: { name, sort_order: state.countries.length, client_id: name } });
         } catch (e) {
           showToast('เพิ่มไม่สำเร็จ', 'error');
           return;
@@ -3216,7 +4286,7 @@
       showToast(`เพิ่ม ${name}`);
     }
 
-    function renameCountry(i, name) {
+    async function renameCountry(i, name) {
       if (!name.trim()) return;
       const old = state.countries[i];
       state.countries[i] = name.trim();
@@ -3224,10 +4294,11 @@
       saveState();
       renderCountryList();
       renderSell();
+      // TODO: worker sync by country id (needs country.id in state)
       showToast('เปลี่ยนชื่อแล้ว');
     }
 
-    function deleteCountry(i) {
+    async function deleteCountry(i) {
       const c = state.countries[i];
       showConfirm('ลบประเทศ?', `ลบ "${c}"`, () => {
         state.countries.splice(i, 1);
@@ -3248,32 +4319,138 @@
     }
     function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
 
+    function isPWAInstalled() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        state.installPrompt?.installed === true
+      );
+    }
+    function isIOSSafari() {
+      const ua = navigator.userAgent;
+      const isiOS = /iPhone|iPad|iPod/i.test(ua);
+      const isChromeiOS = /CriOS/i.test(ua);
+      const isFirefoxiOS = /FxiOS/i.test(ua);
+      return isiOS && !isChromeiOS && !isFirefoxiOS;
+    }
+
     function renderProfile() {
       const el = document.getElementById('profile-content');
       if (!el) return;
-      const storeName = org?.store_name || '—';
-      const email = session?.email || org?.owner_email || '—';
-      const tierLabel = state.plan || 'FREE';
+      const storeName = org?.store_name || 'ร้านของฉัน';
+      const email = session?.email || org?.owner_email || 'ยังไม่ลงชื่อเข้าใช้';
+      const tierLabel = state.status === 'TRIAL_REQUESTED' ? 'TRIAL_REQUESTED' : (state.plan || 'FREE');
       const tierColor = {
         FREE: 'from-zinc-500 to-zinc-600',
         PRO: 'from-amber-500 to-orange-600',
         TRIAL: 'from-purple-500 to-pink-600',
         TRIAL_REQUESTED: 'from-blue-500 to-cyan-600',
       }[tierLabel] || 'from-emerald-500 to-teal-600';
+      
+      const installed = isPWAInstalled();
+      const canInstall = deferredPrompt !== null;
+      const iosSafari = isIOSSafari();
+      const dismissed = state.installPrompt?.dismissed === true;
 
       el.innerHTML = `
         <div class="p-4 rounded-xl bg-gradient-to-br ${tierColor} text-white mb-3">
-          <div class="text-xs opacity-80">ร้านค้า</div>
+          <div class="text-xs opacity-80">${session ? 'ร้านค้า' : 'โหมดทดลอง'}</div>
           <div class="text-lg font-bold mt-0.5">${escapeHtml(storeName)}</div>
           <div class="text-[11px] opacity-80 mt-1">${escapeHtml(email)}</div>
           <div class="mt-3 inline-block px-2.5 py-1 rounded-lg bg-white/20 text-xs font-semibold">${tierLabel} Plan</div>
-          ${isFree() ? `<button onclick="closeSettings();showUpgradeModal('welcome')" class="mt-3 w-full py-2 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold">⭐ อัปเกรดเป็น Pro — 299฿/เดือน</button>` : ''}
+          ${!session ? `
+            <button onclick="closeSettings();switchMainView('auth');toggleAuthTab('login')" class="mt-3 w-full py-2 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold">เข้าสู่ระบบ / สมัครสมาชิก</button>
+          ` : isFree() ? `
+            <button onclick="closeSettings();showUpgradeModal('welcome')" class="mt-3 w-full py-2 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold">⭐ อัปเกรดเป็น Pro — 299฿/เดือน</button>
+          ` : ''}
         </div>
         <div class="grid grid-cols-2 gap-2 mb-3">
           <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800"><div class="text-[10px] text-zinc-500">สินค้าทั้งหมด</div><div class="font-terminal text-lg font-bold mt-0.5">${state.products.length}</div></div>
           <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800"><div class="text-[10px] text-zinc-500">ยอดขายรวม</div><div class="font-terminal text-lg font-bold mt-0.5">${fmtPrice(state.sales.reduce((s, x) => s + x.total, 0))}</div></div>
         </div>
+        
+        <!-- 📱 App Install -->
+        <div class="space-y-2 mb-3">
+          <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">📱 แอปพลิเคชัน</div>
+          <div class="p-3 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border border-emerald-500/30">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M9 14h4"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold">ติดตั้ง BangCairoT_ POS</div>
+                <div class="text-[10px] text-zinc-500">เปิดเร็วขึ้น • ใช้งานเต็มจอ • ทำงานออฟไลน์</div>
+              </div>
+            </div>
+            ${installed ? `
+              <div class="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>ติดตั้งแล้ว</span>
+              </div>
+            ` : iosSafari ? `
+              <div class="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-600 dark:text-blue-400">
+                <div class="font-semibold mb-1">📱 ติดตั้งบน iPhone/iPad</div>
+                <div class="text-[11px] leading-relaxed">
+                  1. กดปุ่ม <strong>Share</strong> (⬆️) ที่ด้านล่าง<br>
+                  2. เลือก <strong>Add to Home Screen</strong><br>
+                  3. กด <strong>Add</strong>
+                </div>
+              </div>
+            ` : canInstall ? `
+              <button onclick="installFromSettings()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>ติดตั้งเลย</span>
+              </button>
+            ` : `
+              <div class="p-2 rounded-lg bg-zinc-500/10 border border-zinc-500/30 text-[11px] text-zinc-600 dark:text-zinc-400 text-center">
+                เปิดใน Chrome / Edge เพื่อติดตั้ง
+              </div>
+            `}
+            ${dismissed && !installed ? `
+              <button onclick="resetInstallBanner()" class="w-full mt-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-500 hover:border-emerald-500 transition-colors flex items-center justify-center gap-1.5">
+                🔔 แสดง banner อีกครั้ง
+              </button>
+            ` : ''}
+          </div>
+        </div>
+        
+        <!-- 💾 Data -->
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">💾 ข้อมูล</div>
+          <button onclick="exportAllData()" class="w-full p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 flex items-center justify-center gap-2">
+            <span>💾</span><span>สำรองข้อมูล (JSON)</span>
+          </button>
+          <label class="w-full p-3 rounded-xl bg-blue-500/10 border border-blue-500/40 text-blue-600 dark:text-blue-400 text-xs font-semibold hover:bg-blue-500/20 flex items-center justify-center gap-2 cursor-pointer">
+            <span>📥</span><span>นำเข้าข้อมูล (JSON)</span>
+            <input type="file" accept=".json" onchange="importAllData(event)" class="hidden" />
+          </label>
+          <button onclick="handleLogout()" class="w-full p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/20 flex items-center justify-center gap-2 ${session ? '' : 'hidden'}">
+            <span>🚪</span><span>ออกจากระบบ</span>
+          </button>
+        </div>
       `;
+    }
+
+    async function installFromSettings() {
+      if (!deferredPrompt) {
+        showToast('ไม่สามารถติดตั้งได้ในขณะนี้', 'warning');
+        return;
+      }
+      await installPWA();
+      if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+        renderProfile();
+      }
+    }
+
+    function resetInstallBanner() {
+      state.installPrompt.dismissed = false;
+      state.installPrompt.lastShown = 0;
+      saveState();
+      showToast('เปิด banner อีกครั้ง');
+      if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+        renderProfile();
+      }
+      setTimeout(() => maybeShowInstallBanner(), 500);
     }
 
     function exportAllData() {
@@ -3286,7 +4463,7 @@
       URL.revokeObjectURL(url);
       state.lastBackupAt = Date.now();
       saveState();
-      showToast('💾 สำรองข้อมูลแล้ว');
+      showToast('💾 สำรองข้อมูลแล้ว — แนะนำเก็บไว้ในโหมด PRO', 'success', 3500);
     }
 
     function importAllData(e) {
@@ -3300,7 +4477,7 @@
             state = migrateState(imported);
             saveState();
             closeSettings();
-            if (org) switchMainView('pos');
+            if (org || session) switchMainView('pos');
             updateTierDisplay();
             showToast('นำเข้าข้อมูลสำเร็จ');
           });
@@ -3310,7 +4487,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    // OFFLINE QUEUE (LWW — simplified)
+    // OFFLINE QUEUE (FIXED — route by type)
     // ═══════════════════════════════════════════════════════════════════════
     function updateOfflineBadge() {
       const badge = document.getElementById('offline-badge');
@@ -3334,13 +4511,30 @@
       while (queue.length > 0 && processed < 10) {
         const item = queue[0];
         try {
-          const res = await apiCall('/api/org/sales', { method: 'POST', body: item.payload });
-          // Update optimistic sales with real receipt_id
-          if (item.tempReceiptId) {
-            state.sales = state.sales.map(s => {
-              if (s.receiptId === item.tempReceiptId) return { ...s, receiptId: res.receipt_id, pendingSync: false };
-              return s;
-            });
+          let res;
+          // FIX: route by type
+          if (item.type === 'checkout') {
+            res = await apiCall('/api/org/sales', { method: 'POST', body: item.payload });
+            if (item.tempReceiptId) {
+              state.sales = state.sales.map(s => {
+                if (s.receiptId === item.tempReceiptId) return { ...s, receiptId: res.receipt_id, pendingSync: false };
+                return s;
+              });
+            }
+          } else if (item.type === 'sale_delete') {
+            await apiCall(`/api/org/sales/${item.payload.id}`, { method: 'DELETE' });
+          } else if (item.type === 'product_create') {
+            await apiCall('/api/org/products', { method: 'POST', body: item.payload });
+          } else if (item.type === 'product_update') {
+            await apiCall(`/api/org/products/${item.payload.id}`, { method: 'PATCH', body: item.payload });
+          } else if (item.type === 'product_delete') {
+            await apiCall(`/api/org/products/${item.payload.id}`, { method: 'DELETE' });
+          } else {
+            console.warn('[Queue] Unknown type:', item.type);
+            queue.shift();
+            saveQueue();
+            processed++;
+            continue;
           }
           saveState();
           queue.shift();
@@ -3348,16 +4542,14 @@
           processed++;
         } catch (e) {
           if (e.status === 409 || (e.status >= 400 && e.status < 500)) {
-            // Give up on this item (log + skip)
-            console.warn('[Queue] Skip failed item:', item.type, e.message);
+            console.warn('[Queue] Skip 4xx:', item.type, e.message);
             queue.shift();
             saveQueue();
             processed++;
           } else {
-            // Network/server error → retry later
             item.retries = (item.retries || 0) + 1;
             if (item.retries > 3) {
-              console.warn('[Queue] Max retries reached, skipping:', item.type);
+              console.warn('[Queue] Max retries, skipping:', item.type);
               queue.shift();
               saveQueue();
               processed++;
@@ -3374,7 +4566,7 @@
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    // SCANNER (PRO)
+    // SCANNER
     // ═══════════════════════════════════════════════════════════════════════
     async function openScanner(mode = 'sell') {
       if (!canUse('scanner')) { showUpgradeModal('scanner'); return; }
@@ -3455,6 +4647,8 @@
     }
     function closeWelcome() {
       document.getElementById('welcome-modal').classList.add('hidden');
+      state.firstUse = false;
+      saveState();
     }
 
     function openSuperAdmin() {
@@ -3464,7 +4658,6 @@
     // ═══════════════════════════════════════════════════════════════════════
     // PWA
     // ═══════════════════════════════════════════════════════════════════════
-    let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -3499,6 +4692,9 @@
         state.installPrompt.installed = true;
         saveState();
         showToast('ติดตั้งสำเร็จ! 🎉');
+        if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+          renderProfile();
+        }
       }
       document.getElementById('install-banner').classList.add('hidden-banner');
     }
@@ -3529,6 +4725,21 @@
       applyTheme();
       loadRememberedAuth();
       updateOfflineBadge();
+      
+      // Guest mode default: ensure seeded
+      if (!state.categories || !state.categories.length) {
+        ensureLocalSeeded();
+      }
+      
+      // Show POS by default (guest mode)
+      switchMainView('pos');
+      updateTierDisplay();
+      
+      // First-use welcome (for guest)
+      if (state.firstUse && !localStorage.getItem(WELCOME_SHOWN_KEY)) {
+        localStorage.setItem(WELCOME_SHOWN_KEY, '1');
+        setTimeout(() => showWelcome(), 600);
+      }
 
       // Auth listener
       if (firebaseAuth) {
@@ -3537,20 +4748,38 @@
             showLoading('กำลังตรวจสอบ...');
             await handleSignedIn();
           } else {
+            const wasSignedIn = session !== null;
             session = null;
             org = null;
             currentOrgId = null;
             isAdmin = false;
             document.getElementById('btn-superadmin').classList.add('hidden');
-            switchMainView('auth');
+            
+            // Graceful: don't switch to auth — stay in POS (guest)
+            if (wasSignedIn) {
+              showToast('เซสชันหมดอายุ — กรุณาเข้าสู่ระบบอีกครั้ง', 'warning', 5000);
+            } else if (localStorage.getItem(HAD_SESSION_KEY) === '1') {
+              // Was signed in before (Firebase cleared localStorage - ITP, etc.)
+              showToast('เซสชันหมดอายุ — เข้าสู่ระบบอีกครั้ง', 'warning', 5000);
+            }
+            
+            updateHeaderButtons();
             hideLoading();
+            // Ensure we're in POS view (not auth)
+            const currentView = ['auth', 'pending', 'suspended', 'rejected', 'pos'].find(v => {
+              const el = document.getElementById(`view-${v}`);
+              return el && !el.classList.contains('hidden');
+            });
+            if (currentView !== 'pos') {
+              switchMainView('pos');
+            }
+            hideBootScreen();
           }
         });
       } else {
-        showToast('Firebase เริ่มต้นไม่สำเร็จ', 'error');
+        hideBootScreen();
       }
 
-      // Online/offline listeners
       window.addEventListener('online', () => {
         updateOfflineBadge();
         flushQueue();
@@ -3559,71 +4788,50 @@
         updateOfflineBadge();
       });
 
-      // Multi-tab refresh (focus)
+      // Focus reload (debounced + skip if modal open)
       window.addEventListener('focus', () => {
-        if (shouldUseWorker() && navigator.onLine && org) {
+        if (!shouldUseWorker() || !navigator.onLine || !org) return;
+        // Skip if any modal open
+        const anyModal = ['product-modal', 'category-modal', 'country-modal', 'stock-form-modal', 'settings-modal', 'upgrade-modal', 'trash-modal', 'cash-calculator-modal'].some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        if (anyModal) return;
+        // Skip if <30s since last load
+        if (Date.now() - lastLoadTime < 30000) return;
+        
+        clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => {
           loadFromWorker().then(() => {
             renderDashboard();
-            if (state.currentView === 'pos') renderDashboard();
           }).catch(() => {});
-        }
-        updateOfflineBadge();
+        }, 500);
       });
 
-      // Periodic sync check (5 min)
       setInterval(() => {
         if (shouldUseWorker() && navigator.onLine && org) {
           flushQueue();
         }
       }, 30000);
 
-      // Periodic /api/me check for plan changes (5 min)
+      // Plan change polling (5 min)
       setInterval(async () => {
         if (org && firebaseAuth?.currentUser) {
           try {
             const me = await apiCall('/api/me');
             if (me.org) {
               const prevPlan = state.plan;
+              const prevStatus = state.status;
               state.plan = me.org.plan || 'FREE';
               state.status = me.org.status || 'ACTIVE';
-              if (prevPlan !== state.plan) {
+              if (prevPlan !== state.plan || prevStatus !== state.status) {
                 updateTierDisplay();
                 if (state.plan === 'PRO' && prevPlan !== 'PRO') {
-                  // Just became PRO → load from worker + migrate local if needed
-                  await loadFromWorker();
-                  // Auto-migrate local data
-                  if (state.products.length > 0 || state.sales.length > 0) {
-                    try {
-                      await apiCall('/api/org/migrate', {
-                        method: 'POST',
-                        body: {
-                          products: state.products.map(p => ({
-                            id: p.id, name: p.name, barcode: p.barcode,
-                            price: p.price, cost: p.cost, stock: p.stock,
-                            minStock: p.minStock, maxStock: p.maxStock,
-                            categoryId: p.categoryId, color: p.color,
-                            icon: p.icon, createdAt: p.createdAt,
-                          })),
-                          sales: state.sales.map(s => ({
-                            id: s.id, receiptId: s.receiptId,
-                            productId: s.productId, name: s.name,
-                            price: s.price, qty: s.qty, total: s.total,
-                            status: s.status, country: s.country,
-                            payment: s.payment, note: s.note,
-                            ts: s.ts, viaScan: s.viaScan,
-                          })),
-                          categories: state.categories.map(c => ({
-                            id: c.id, name: c.name, emoji: c.emoji,
-                            sortOrder: c.sortOrder,
-                          })),
-                          countries: state.countries,
-                          stockHistory: state.stockHistory || [],
-                        },
-                      });
-                      showToast('🎉 อัปเกรด PRO สำเร็จ! ข้อมูลย้ายขึ้นคลาวด์แล้ว');
-                    } catch (e) {
-                      console.warn('Migrate failed:', e);
-                    }
+                  // Just became PRO → migrate
+                  if (hasLocalData()) {
+                    await migrateToCloudWithAnimation();
+                  } else {
+                    await loadFromWorker().catch(() => {});
                   }
                 }
               }
@@ -3632,24 +4840,30 @@
         }
       }, 5 * 60 * 1000);
 
-      // Flush queue on load
       setTimeout(() => {
         if (shouldUseWorker() && navigator.onLine) flushQueue();
       }, 2000);
     });
 
-    // Make functions available globally
+    // Global handlers
     window.handleLogin = handleLogin;
     window.handleRegister = handleRegister;
     window.handleLogout = handleLogout;
+    window.signInWithGoogle = signInWithGoogle;
+    window.signUpWithGoogle = signUpWithGoogle;
+    window.handleCompleteRegister = handleCompleteRegister;
     window.toggleAuthTab = toggleAuthTab;
     window.openForgotPassword = openForgotPassword;
     window.closeForgotPassword = closeForgotPassword;
     window.handleForgotPassword = handleForgotPassword;
+    window.resendReset = resendReset;
     window.togglePasswordVisibility = togglePasswordVisibility;
     window.validateRegField = validateRegField;
     window.checkPasswordStrength = checkPasswordStrength;
-    window.showTerms = showTerms;
+    window.showTermsModal = showTermsModal;
+    window.closeTermsModal = closeTermsModal;
+    window.acceptTerms = acceptTerms;
+    window.switchMainView = switchMainView;
     window.switchPosTab = switchPosTab;
     window.openSettings = openSettings;
     window.closeSettings = closeSettings;
@@ -3661,6 +4875,15 @@
     window.checkoutCart = checkoutCart;
     window.checkoutFromFloating = checkoutFromFloating;
     window.undoLastCheckout = undoLastCheckout;
+    window.openCashCalculator = openCashCalculator;
+    window.closeCashCalculator = closeCashCalculator;
+    window.cashPadPress = cashPadPress;
+    window.cashPadBackspace = cashPadBackspace;
+    window.cashPadBackspaceStart = cashPadBackspaceStart;
+    window.cashPadBackspaceEnd = cashPadBackspaceEnd;
+    window.cashPadExact = cashPadExact;
+    window.cashPadQuick = cashPadQuick;
+    window.cashCheckout = cashCheckout;
     window.selectCategory = selectCategory;
     window.selectCountry = selectCountry;
     window.selectPayment = selectPayment;
@@ -3670,9 +4893,16 @@
     window.saveProduct = saveProduct;
     window.deleteProduct = deleteProduct;
     window.unlockProduct = unlockProduct;
+    window.togglePinProduct = togglePinProduct;
     window.openStockForm = openStockForm;
     window.closeStockForm = closeStockForm;
     window.confirmStockForm = confirmStockForm;
+    window.openTrashModal = openTrashModal;
+    window.closeTrashModal = closeTrashModal;
+    window.restoreTrashItem = restoreTrashItem;
+    window.permanentDeleteTrash = permanentDeleteTrash;
+    window.restoreLocalTrash = restoreLocalTrash;
+    window.permanentDeleteLocalTrash = permanentDeleteLocalTrash;
     window.openCategoryModal = openCategoryModal;
     window.closeCategoryModal = closeCategoryModal;
     window.addCategory = addCategory;
@@ -3708,8 +4938,12 @@
     window.installPWA = installPWA;
     window.dismissInstall = dismissInstall;
     window.hideInstallForever = hideInstallForever;
+    window.installFromSettings = installFromSettings;
+    window.resetInstallBanner = resetInstallBanner;
     window.gatedAction = gatedAction;
     window.dismissFreeWarning = dismissFreeWarning;
+    window.retryMigration = retryMigration;
   </script>
 </body>
 </html>
+. 
